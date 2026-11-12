@@ -109,7 +109,7 @@ static func tracer_launcher() -> ArrayMesh:
 static func floor_tile() -> ArrayMesh:
 	var body := MeshKit.new_tool()
 	var glow := MeshKit.new_tool()
-	MeshKit.frustum(body, _at(Vector3(0, 0.075, 0)), Vector3(4.0, 0.15, 4.0), Vector2(0.92, 0.92), Palette.FORT_LIGHT)
+	MeshKit.frustum(body, _at(Vector3(0, 0.075, 0)), Vector3(4.0, 0.15, 4.0), Vector2(0.92, 0.92), Palette.FORT)
 	MeshKit.box(body, _at(Vector3(-0.9, 0.22, -0.9)), Vector3(1.0, 0.14, 0.6), Palette.FORT_DARK)
 	MeshKit.box(body, _at(Vector3(0.9, 0.2, 0.7)), Vector3(0.5, 0.1, 1.2), Palette.FORT)
 	MeshKit.cylinder(body, _at(Vector3(0.8, 0.25, -0.9)), 0.3, 0.2, 8, Palette.FORT_DARK)
