@@ -1,0 +1,58 @@
+extends TestCase
+## Tests for Fuel, ScoreKeeper and Difficulty.
+
+
+## Fuel drains over time and stays clamped in [0, FUEL_MAX].
+func test_fuel_drain_and_clamp() -> void:
+	var fuel := Fuel.new()
+	fuel.drain(10.0)
+	assert_eq(fuel.amount, 80.0)
+	fuel.refill(50.0)
+	assert_eq(fuel.amount, 100.0)
+	fuel.drain(60.0)
+	assert_eq(fuel.amount, 0.0)
+	assert_true(fuel.is_empty(), "fuel should be empty")
+
+
+## Fuel reports low under LOW_THRESHOLD.
+func test_fuel_low() -> void:
+	var fuel := Fuel.new()
+	fuel.amount = 20.0
+	assert_true(fuel.is_low(), "20 should be low")
+	fuel.amount = 50.0
+	assert_true(not fuel.is_low(), "50 should not be low")
+
+
+## Extra lives are awarded at fixed thresholds and then every EXTRA_LIFE_EVERY.
+func test_extra_life() -> void:
+	var keeper := ScoreKeeper.new()
+	assert_eq(keeper.add(9999), false)
+	assert_eq(keeper.lives, 3)
+	assert_eq(keeper.add(1), true)
+	assert_eq(keeper.lives, 4)
+	assert_eq(keeper.add(20000), true)
+	assert_eq(keeper.lives, 5)
+	assert_eq(keeper.add(50000), true)
+	assert_eq(keeper.lives, 6)
+	assert_eq(keeper.add(100), false)
+
+
+## Losing the last life reports game over.
+func test_game_over() -> void:
+	var keeper := ScoreKeeper.new()
+	assert_eq(keeper.lose_life(), false)
+	assert_eq(keeper.lose_life(), false)
+	assert_eq(keeper.lose_life(), true)
+	assert_eq(keeper.lives, 0)
+
+
+## Difficulty scales per loop and respects caps.
+func test_difficulty_scaling() -> void:
+	assert_eq(Difficulty.scroll_speed(0), 9.0)
+	assert_eq(Difficulty.scroll_speed(1), 10.08)
+	assert_eq(Difficulty.scroll_speed(20), 9.0 * 1.6)
+	assert_eq(Difficulty.fire_rate_mult(0), 1.0)
+	assert_eq(Difficulty.fire_rate_mult(20), 2.0)
+	assert_eq(Difficulty.gap_shrink(10), 0.6)
+	assert_eq(Difficulty.boss_time_limit(0), 45.0)
+	assert_eq(Difficulty.boss_time_limit(10), 30.0)
