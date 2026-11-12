@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Controls="*res://scripts/autoload/controls.gd"
+Sfx="*res://scripts/autoload/sfx.gd"
 
 [display]
 

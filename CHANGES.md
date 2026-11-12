@@ -8,3 +8,4 @@
 - Core rules: `Fuel`, `ScoreKeeper`, `Difficulty`; headless test runner (`tests/run.sh`).
 - Rules: `AltitudeMath`, `WallLayout`, `HighScores`, `ShipMotion` with tests.
 - Procedural meshes: `MeshKit`, `Palette`, mid-poly `ShipMesh` (~2000 tris), low-poly enemy/fortress/boss builders, `MeshCatalog`; baker `tools/build_assets.gd` and preview `tools/preview_meshes.gd`.
+- Procedural audio: `SfxSynth` (all effects synthesized) and `Sfx` autoload (pool, engine hum, altitude alarm).
