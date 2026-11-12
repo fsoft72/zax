@@ -5,7 +5,14 @@ extends Node3D
 const HEIGHT := 8.2
 const HALF_WIDTH := FloorStrip.PARAPET_X + 0.7
 
+const FADED_ALPHA := 0.22
+
 static var _material: ShaderMaterial
+static var _faded_material: StandardMaterial3D
+
+var world: GameWorld
+var _blocks: Array[MeshInstance3D] = []
+var _faded := false
 
 ## Gap in (x, altitude) space: Rect2(x_min, alt_min, width, height).
 var gap := Rect2(-3.0, 2.0, 6.0, 2.5)
@@ -27,8 +34,29 @@ func _ready() -> void:
 		mi.material_override = _shared_material()
 		mi.position = b.get_center()
 		add_child(mi)
+		_blocks.append(mi)
 		Hitbox.box(self, b.size, b.get_center(), Layers.SOLID, 0)
 	_outline()
+
+
+## Fades the wall once the ship has passed it so it never hides the ship.
+func _process(_delta: float) -> void:
+	if _faded or world == null: return
+	if global_position.z < world.ship.global_position.z + 0.8: return
+	_faded = true
+	for mi in _blocks:
+		mi.material_override = _shared_faded_material()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Translucent material for walls behind the ship.
+static func _shared_faded_material() -> StandardMaterial3D:
+	if _faded_material != null: return _faded_material
+	_faded_material = StandardMaterial3D.new()
+	_faded_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_faded_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_faded_material.albedo_color = Color(0.4, 0.6, 0.9, FADED_ALPHA)
+	return _faded_material
 
 
 ## Glowing trim around the gap so its altitude band reads at a glance.

@@ -13,3 +13,4 @@
 - Entities: walls with gaps, laser barriers, fuel tanks, turrets, missile silos, radars, fighters, tracer launchers, asteroids, enemy shots, explosion effects.
 - Level: `LevelData` (Fortress A, Deep Space, Fortress B, WARDEN arena), `LevelRunner` (streaming, checkpoints, next wall gap), full `GameWorld` rules (fuel, deaths/respawn, score, altitude alarm, loops).
 - Boss "WARDEN" walker with missile pod weak point (6 hits) and homing missile.
+- HUD: score, high score, lives, FUEL bar, altimeter with next-gap band and alarm flash, phase banners, boss pod pips. Passed walls fade so they never hide the ship.

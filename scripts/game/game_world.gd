@@ -49,6 +49,7 @@ var shots: Node3D
 var effects: Effects
 var runner := LevelRunner.new()
 var debug: DebugCapture
+var hud: Hud
 
 var _phases: Array = []
 var _state_timer := 0.0
@@ -78,6 +79,9 @@ func _ready() -> void:
 	add_child(ship)
 	debug = DebugCapture.new()
 	add_child(debug)
+	hud = Hud.new()
+	add_child(hud)
+	hud.bind(self)
 	runner.spawn_func = _spawn
 	runner.spawn_provider = func(i: int) -> Array: return LevelData.phases(GameState.loop_index, GameState.radars_destroyed)[i]["spawns"]
 	runner.phase_started.connect(_on_phase_started)
