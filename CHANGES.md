@@ -7,3 +7,4 @@
 - Godot 4.6 project scaffold (`project.godot`, icon), `Controls` autoload (keyboard + gamepad actions).
 - Core rules: `Fuel`, `ScoreKeeper`, `Difficulty`; headless test runner (`tests/run.sh`).
 - Rules: `AltitudeMath`, `WallLayout`, `HighScores`, `ShipMotion` with tests.
+- Procedural meshes: `MeshKit`, `Palette`, mid-poly `ShipMesh` (~2000 tris), low-poly enemy/fortress/boss builders, `MeshCatalog`; baker `tools/build_assets.gd` and preview `tools/preview_meshes.gd`.
