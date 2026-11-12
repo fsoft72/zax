@@ -10,3 +10,6 @@
 - Procedural meshes: `MeshKit`, `Palette`, mid-poly `ShipMesh` (~2000 tris), low-poly enemy/fortress/boss builders, `MeshCatalog`; baker `tools/build_assets.gd` and preview `tools/preview_meshes.gd`.
 - Procedural audio: `SfxSynth` (all effects synthesized) and `Sfx` autoload (pool, engine hum, altitude alarm).
 - Game world sandbox: `GameState` autoload, isometric `CameraRig`, straight-down sun shadows, `FloorStrip` deck with grid shader, `Starfield`, `PlayerShip` (blob shadow decal, dashed altitude line, low-altitude tint), `PlayerShot`, `DebugCapture` (F12 / automated screenshots).
+- Entities: walls with gaps, laser barriers, fuel tanks, turrets, missile silos, radars, fighters, tracer launchers, asteroids, enemy shots, explosion effects.
+- Level: `LevelData` (Fortress A, Deep Space, Fortress B, WARDEN arena), `LevelRunner` (streaming, checkpoints, next wall gap), full `GameWorld` rules (fuel, deaths/respawn, score, altitude alarm, loops).
+- Boss "WARDEN" walker with missile pod weak point (6 hits) and homing missile.
