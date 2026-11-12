@@ -70,6 +70,28 @@ const ASTEROIDS := [
 	[230, -5.0, 1.5, 1.2, 0.8], [290, 3.0, 4.5, 1.5, -0.4], [350, -1.0, 6.0, 1.0, 0.3],
 ]
 
+## Distance a raider wave covers before meeting the ship; keep it free of walls/barriers.
+const RAIDER_PATH := 40.0
+
+## Capsules per phase: [at, kind, x, alt].
+const CAPSULES_A := [
+	[60, "fuel", 0.0, 1.5], [115, "power", -3.0, 3.0], [215, "invuln", 3.0, 2.5], [310, "fuel", -4.0, 1.2],
+	[385, "fuel", 3.0, 5.0], [455, "power", 0.0, 5.0], [535, "fuel", -2.0, 1.5],
+]
+const CAPSULES_SPACE := [[80, "fuel", 2.0, 4.0], [150, "power", -3.0, 2.0], [260, "invuln", 0.0, 5.5], [330, "fuel", 4.0, 3.0]]
+const CAPSULES_B := [
+	[60, "fuel", -1.0, 1.2], [130, "power", -4.0, 5.2], [240, "invuln", -3.0, 3.0], [305, "fuel", -3.0, 1.0],
+	[345, "life", 4.0, 5.4], [470, "fuel", 0.0, 2.0],
+]
+const CAPSULES_BOSS := [[50, "fuel", 0.0, 3.0]]
+
+## Raider waves per phase: [at, center x, alt, count].
+const RAIDERS_A := [[175, 0.0, 4.5, 3], [420, -2.0, 2.0, 2], [535, 2.0, 5.5, 3]]
+const RAIDERS_SPACE := [[120, 0.0, 3.5, 3], [280, 2.0, 1.5, 3]]
+const RAIDERS_B := [[205, 0.0, 5.0, 2], [430, -2.0, 2.5, 3]]
+const RAIDERS_BOSS := [[45, 0.0, 4.0, 2]]
+const RAIDER_SPACING := 2.6
+
 const FIGHTER_PATTERNS := ["straight", "weave", "dive", "cross"]
 const FIGHTER_ALTS := [1.5, 5.5, 3.0, 6.5, 2.2, 4.5]
 
@@ -78,18 +100,35 @@ const FIGHTER_ALTS := [1.5, 5.5, 3.0, 6.5, 2.2, 4.5]
 static func phases(loop: int, radars: int) -> Array:
 	var shrink := Difficulty.gap_shrink(loop)
 	return [
-		{"name": "FORTRESS A", "kind": "fortress", "length": FORTRESS_A_LENGTH, "spawns": _expand(FORTRESS_A, shrink)},
-		{"name": "DEEP SPACE", "kind": "space", "length": SPACE_LENGTH, "spawns": _space(radars)},
-		{"name": "FORTRESS B", "kind": "fortress", "length": FORTRESS_B_LENGTH, "spawns": _expand(FORTRESS_B, shrink)},
-		{"name": "WARDEN", "kind": "boss", "length": BOSS_LENGTH, "spawns": [
+		{"name": "FORTRESS A", "kind": "fortress", "length": FORTRESS_A_LENGTH,
+			"spawns": _with_extras(_expand(FORTRESS_A, shrink), CAPSULES_A, RAIDERS_A)},
+		{"name": "DEEP SPACE", "kind": "space", "length": SPACE_LENGTH,
+			"spawns": _with_extras(_space(radars), CAPSULES_SPACE, RAIDERS_SPACE)},
+		{"name": "FORTRESS B", "kind": "fortress", "length": FORTRESS_B_LENGTH,
+			"spawns": _with_extras(_expand(FORTRESS_B, shrink), CAPSULES_B, RAIDERS_B)},
+		{"name": "WARDEN", "kind": "boss", "length": BOSS_LENGTH, "spawns": _with_extras([
 			{"at": 10.0, "type": "tank", "x": -3.0}, {"at": 22.0, "type": "tank", "x": 3.0},
-			{"at": 70.0, "type": "boss", "x": 0.0}]},
+			{"at": 70.0, "type": "boss", "x": 0.0}], CAPSULES_BOSS, RAIDERS_BOSS)},
 	]
 
 
 ## Number of deep-space fighters after `radars` radars were destroyed.
 static func fighter_count(radars: int) -> int:
 	return maxi(BASE_FIGHTERS - FIGHTERS_PER_RADAR * radars, MIN_FIGHTERS)
+
+
+## Adds capsules and raider waves to a phase's spawns, keeping them sorted.
+static func _with_extras(spawns: Array, capsules: Array, waves: Array) -> Array:
+	var out := spawns.duplicate()
+	for c in capsules:
+		out.append({"at": float(c[0]), "type": "capsule", "kind": c[1], "x": c[2], "alt": c[3]})
+	for w in waves:
+		var count: int = w[3]
+		for i in count:
+			var x: float = w[1] + (i - (count - 1) * 0.5) * RAIDER_SPACING
+			out.append({"at": float(w[0]) + absf(i - (count - 1) * 0.5) * 1.5, "type": "raider", "x": x, "alt": w[2]})
+	out.sort_custom(func(p, q): return p["at"] < q["at"])
+	return out
 
 
 ## Converts compact rows to spawn dictionaries, shrinking wall gaps.

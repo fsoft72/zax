@@ -5,9 +5,8 @@ extends Node3D
 
 signal crashed
 signal fired
+signal picked(capsule: Capsule)
 
-const FIRE_INTERVAL := 0.13
-const CANNON_X := 1.5
 const HITBOX_SIZE := Vector3(2.2, 0.45, 2.2)
 const LINE_DASH := 0.35
 ## Duration (s) of the invulnerability cheat.
@@ -21,6 +20,8 @@ var floor_present := true
 var surface_height := 0.0
 var shots_parent: Node3D
 var scroll_speed := 0.0
+## Current WeaponLevel (reset to BASE on death).
+var weapon_level := WeaponLevel.BASE
 
 var _visual: Node3D
 var _mesh: MeshInstance3D
@@ -54,7 +55,7 @@ func _ready() -> void:
 	engine_light.position = Vector3(0.0, 0.0, 2.0)
 	engine_light.shadow_enabled = false
 	_visual.add_child(engine_light)
-	_hitbox = Hitbox.box(self, HITBOX_SIZE, Vector3.ZERO, Layers.SHIP, Layers.SOLID | Layers.ENEMY | Layers.ENEMY_SHOT)
+	_hitbox = Hitbox.box(self, HITBOX_SIZE, Vector3.ZERO, Layers.SHIP, Layers.SOLID | Layers.ENEMY | Layers.ENEMY_SHOT | Layers.PICKUP)
 	_hitbox.area_entered.connect(_on_area_entered)
 	_build_decal()
 	_build_line()
@@ -82,15 +83,15 @@ func _read_input() -> Vector2:
 	return Vector2(x, climb)
 
 
-## Spawns the twin laser bolts at the ship's exact altitude.
+## Spawns the current weapon pattern at the ship's exact altitude.
 func _fire() -> void:
 	if shots_parent == null: return
-	_fire_cooldown = FIRE_INTERVAL
-	for side in [-1.0, 1.0]:
+	_fire_cooldown = WeaponLevel.fire_interval(weapon_level)
+	for bolt in WeaponLevel.pattern(weapon_level):
 		var shot := PlayerShot.new()
-		shot.setup(scroll_speed)
+		shot.setup(scroll_speed, bolt["yaw"])
 		shots_parent.add_child(shot)
-		shot.global_position = global_position + Vector3(CANNON_X * side * 0.55, 0.0, -1.2)
+		shot.global_position = global_position + Vector3(bolt["x"], 0.0, -1.2)
 	Sfx.play(&"laser", randf_range(0.95, 1.05), -8.0)
 	fired.emit()
 
@@ -161,9 +162,14 @@ func _draw_line(gap: float) -> void:
 	_line_mesh.surface_end()
 
 
-## Crash detection.
-func _on_area_entered(_area: Area3D) -> void:
-	if invulnerable or not can_control: return
+## Capsule pickup or crash detection.
+func _on_area_entered(area: Area3D) -> void:
+	if not can_control: return
+	if area.collision_layer & Layers.PICKUP:
+		var capsule := Hitbox.entity_of(area) as Capsule
+		if capsule != null and capsule.collect(): picked.emit(capsule)
+		return
+	if invulnerable: return
 	crashed.emit()
 
 

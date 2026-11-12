@@ -124,3 +124,45 @@ func test_runner_reports_barrier_gap() -> void:
 	var r := _runner([])
 	r.update(190.0)
 	assert_eq(r.next_wall_gap(190.0), Rect2(-9.2, 0.0, 9.2, 3.0))
+
+
+## Counts spawns of a type (optionally a capsule kind) across a loop.
+func _count(type: String, kind := "") -> int:
+	var n := 0
+	for p in LevelData.phases(0, 0):
+		for s in p["spawns"]:
+			if s["type"] != type: continue
+			if kind != "" and s.get("kind", "") != kind: continue
+			n += 1
+	return n
+
+
+## Capsule rarity per loop: life rare, invulnerability medium, fuel common.
+func test_capsule_rarity() -> void:
+	assert_eq(_count("capsule", "life"), 1)
+	assert_eq(_count("capsule", "invuln"), 3)
+	assert_eq(_count("capsule", "power"), 4)
+	assert_true(_count("capsule", "fuel") >= 8, "fuel capsules should be common")
+
+
+## Capsules float at reachable altitudes inside the corridor.
+func test_capsules_reachable() -> void:
+	for p in LevelData.phases(0, 0):
+		for s in p["spawns"]:
+			if s["type"] != "capsule": continue
+			assert_true(s["alt"] >= AltitudeMath.ALT_MIN and s["alt"] <= AltitudeMath.ALT_MAX, "capsule alt at %s" % s["at"])
+			assert_true(absf(s["x"]) <= ShipMotion.HALF_WIDTH, "capsule x at %s" % s["at"])
+
+
+## Raider waves appear in every phase, with no wall or barrier in their flight path.
+func test_raiders_everywhere_with_clear_path() -> void:
+	for p in LevelData.phases(0, 0):
+		var raiders: Array = []
+		var blockers: Array = []
+		for s in p["spawns"]:
+			if s["type"] == "raider": raiders.append(s["at"])
+			if s["type"] == "wall" or s["type"] == "barrier": blockers.append(s["at"])
+		assert_true(raiders.size() >= 2, "%s needs raiders" % p["name"])
+		for r in raiders:
+			for b in blockers:
+				assert_true(b > r or b < r - LevelData.RAIDER_PATH, "%s raider at %s crosses blocker at %s" % [p["name"], r, b])

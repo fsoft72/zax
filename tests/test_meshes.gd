@@ -55,7 +55,7 @@ func test_lowpoly_budget() -> void:
 ## The catalog lists every baked asset name with a builder.
 func test_catalog_complete() -> void:
 	var names: Array = MeshCatalog.builders().keys()
-	for n in ["ship", "fighter", "fuel_tank", "turret_base", "turret_head", "silo", "radar_base", "radar_dish", "pylon", "missile", "tracer_launcher", "boss_body", "boss_leg", "boss_pod", "floor_tile", "asteroid", "wall_trim"]:
+	for n in ["ship", "fighter", "fuel_tank", "turret_base", "turret_head", "silo", "radar_base", "radar_dish", "pylon", "missile", "tracer_launcher", "boss_body", "boss_leg", "boss_pod", "floor_tile", "asteroid", "wall_trim", "raider", "capsule"]:
 		assert_true(n in names, "missing mesh %s" % n)
 
 

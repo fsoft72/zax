@@ -30,6 +30,38 @@ static func fighter() -> ArrayMesh:
 	return MeshKit.commit(body, glow)
 
 
+## Raider: twin-boom attack plane with a straight wing. Points to -Z.
+static func raider() -> ArrayMesh:
+	var body := MeshKit.new_tool()
+	var glow := MeshKit.new_tool()
+	var fwd := Basis(Vector3.RIGHT, -PI * 0.5)
+	var rings: Array = []
+	for p in [[-0.8, 0.18], [-0.5, 0.32], [0.3, 0.3], [0.7, 0.12]]:
+		rings.append(MeshKit.ring(p[1], p[1] * 0.8, 8, p[0]))
+	MeshKit.loft(body, Transform3D(fwd, Vector3.ZERO), rings, [Palette.HAZARD, Palette.ENEMY_DARK, Palette.ENEMY_DARK], true)
+	MeshKit.box(body, Transform3D(Basis.IDENTITY, Vector3(0, 0.0, -0.1)), Vector3(3.0, 0.08, 0.6), Palette.ENEMY_DARK)
+	for side in [-1.0, 1.0]:
+		MeshKit.cylinder_tapered(body, Transform3D(fwd, Vector3(0.8 * side, 0.0, 0.3)), 0.12, 0.07, 1.6, 6, Palette.ENEMY_DARK)
+		MeshKit.box(body, Transform3D(Basis.IDENTITY, Vector3(0.8 * side, 0.2, 1.05)), Vector3(0.06, 0.4, 0.3), Palette.HAZARD)
+		MeshKit.box(body, Transform3D(Basis.IDENTITY, Vector3(1.45 * side, 0.0, -0.1)), Vector3(0.1, 0.1, 0.7), Palette.HAZARD)
+		MeshKit.cylinder(glow, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.8 * side, 0.0, 1.12)), 0.08, 0.05, 6, Palette.HAZARD)
+	MeshKit.box(body, Transform3D(Basis.IDENTITY, Vector3(0, 0.38, 1.05)), Vector3(1.7, 0.06, 0.25), Palette.ENEMY_DARK)
+	MeshKit.box(glow, Transform3D(Basis.IDENTITY, Vector3(0, 0.16, -0.45)), Vector3(0.18, 0.06, 0.25), Palette.HAZARD)
+	return MeshKit.commit(body, glow)
+
+
+## Capsule shell: pill lying along X, body only (the glowing band is added per kind).
+static func capsule() -> ArrayMesh:
+	var body := MeshKit.new_tool(false)
+	var side := Basis(Vector3.BACK, -PI * 0.5)
+	var rings: Array = []
+	var profile := [[-0.75, 0.05], [-0.7, 0.22], [-0.6, 0.33], [-0.45, 0.38], [0.45, 0.38], [0.6, 0.33], [0.7, 0.22], [0.75, 0.05]]
+	for p in profile:
+		rings.append(MeshKit.ring(p[1], p[1], 12, p[0]))
+	MeshKit.loft(body, Transform3D(side, Vector3.ZERO), rings, Palette.HULL, true)
+	return MeshKit.commit(body)
+
+
 ## Missile: body, nose, fins, glowing exhaust. Points to -Z.
 static func missile() -> ArrayMesh:
 	var body := MeshKit.new_tool()

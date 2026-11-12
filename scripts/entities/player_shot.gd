@@ -11,11 +11,14 @@ static var _mesh: Mesh
 var _age := 0.0
 var _scroll_speed := 0.0
 var _spent := false
+var _yaw := 0.0
 
 
-## Configures the bolt with the current scroll speed (added to its own speed).
-func setup(scroll_speed: float) -> void:
+## Configures the bolt: scroll speed (added to its own) and horizontal angle (fan shots).
+func setup(scroll_speed: float, yaw := 0.0) -> void:
 	_scroll_speed = scroll_speed
+	_yaw = yaw
+	rotation.y = -yaw
 
 
 ## Builds visuals and hitbox.
@@ -34,7 +37,8 @@ func _physics_process(delta: float) -> void:
 	if _age >= LIFETIME:
 		queue_free()
 		return
-	position.z -= (SPEED + _scroll_speed) * delta
+	position.z -= (SPEED * cos(_yaw) + _scroll_speed) * delta
+	position.x += SPEED * sin(_yaw) * delta
 
 
 ## Damages what it hits (solids just absorb the bolt).
