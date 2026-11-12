@@ -48,6 +48,7 @@ var entities: Node3D
 var shots: Node3D
 var effects: Effects
 var runner := LevelRunner.new()
+var crash_gate := CrashGate.new()
 var debug: DebugCapture
 var hud: Hud
 
@@ -84,7 +85,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(self)
 	runner.spawn_func = _spawn
-	runner.spawn_provider = func(i: int) -> Array: return LevelData.phases(GameState.loop_index, GameState.radars_destroyed)[i]["spawns"]
+	runner.spawn_provider = func(i: int) -> Array: return LevelData.phases(GameState.loop_index, GameState.progress.radar_count())[i]["spawns"]
 	runner.phase_started.connect(_on_phase_started)
 	_start_loop(float(DebugCapture.arg_value("distance", "0")))
 	fuel.amount = float(DebugCapture.arg_value("fuel", str(Fuel.FUEL_MAX)))
@@ -141,7 +142,7 @@ func _update_loop_end(delta: float) -> void:
 	_state_timer -= delta
 	if _state_timer > 0.0: return
 	GameState.loop_index += 1
-	GameState.radars_destroyed = 0
+	GameState.progress.reset()
 	_start_loop(0.0)
 	show_banner("LOOP %d" % (GameState.loop_index + 1), "SPEED UP")
 
@@ -149,7 +150,7 @@ func _update_loop_end(delta: float) -> void:
 ## Sets up the phases for the current loop starting at `start_distance`.
 func _start_loop(start_distance: float) -> void:
 	_clear_entities()
-	_phases = LevelData.phases(GameState.loop_index, GameState.radars_destroyed)
+	_phases = LevelData.phases(GameState.loop_index, GameState.progress.radar_count())
 	runner.setup(_phases)
 	floor_strip.set_ranges(runner.floor_ranges())
 	distance = start_distance
@@ -158,6 +159,7 @@ func _start_loop(start_distance: float) -> void:
 	scroll_speed = scroll_target
 	fuel.fill()
 	state = State.PLAYING
+	crash_gate.rearm()
 	ship.respawn(ship.motion.position.x, maxf(ship.motion.position.y, RESPAWN_ALT * 0.8), 0.0)
 
 
@@ -167,7 +169,9 @@ func _spawn(spec: Dictionary, abs_at: float) -> void:
 	if not ENTITY_TYPES.has(type):
 		push_error("GameWorld: unknown spawn type '%s' at %s" % [type, abs_at])
 		return
+	if not LoopProgress.should_spawn(type, GameState.progress): return
 	var e: Node3D = ENTITY_TYPES[type].new()
+	e.set_meta(&"spawn_key", str(abs_at))
 	e.position = Vector3(float(spec.get("x", 0.0)), 0.0, -abs_at)
 	if "world" in e: e.world = self
 	e.configure(spec)
@@ -199,6 +203,7 @@ func show_banner(title: String, subtitle := "") -> void:
 
 ## Boss destroyed: bonus, fuel refill, normal speed.
 func on_boss_defeated(bonus: int) -> void:
+	GameState.progress.boss_defeated = true
 	on_entity_destroyed(null, bonus)
 	fuel.fill()
 	set_scroll_target(Difficulty.scroll_speed(GameState.loop_index))
@@ -229,7 +234,7 @@ func _finish_loop() -> void:
 
 ## Handles a crash (collision or empty fuel).
 func _on_ship_crashed() -> void:
-	if state != State.PLAYING: return
+	if state != State.PLAYING or not crash_gate.try_crash(): return
 	state = State.DYING
 	_state_timer = DEATH_PAUSE
 	effects.explode(ship.global_position, 3.0, Palette.ENGINE_GLOW)
@@ -254,6 +259,7 @@ func _respawn() -> void:
 	fuel.fill()
 	ship.respawn(0.0, RESPAWN_ALT, RESPAWN_INVULN)
 	state = State.PLAYING
+	crash_gate.rearm()
 
 
 ## Frees all entities and bolts.

@@ -29,4 +29,7 @@ func _process(delta: float) -> void:
 
 ## Counts the radar for the fighter reduction mechanic.
 func _on_destroyed() -> void:
-	GameState.radars_destroyed += 1
+	if not has_meta(&"spawn_key"):
+		push_error("Radar destroyed without spawn_key")
+		return
+	GameState.progress.register_radar(str(get_meta(&"spawn_key")))

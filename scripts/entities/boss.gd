@@ -8,6 +8,8 @@ enum State { WAIT, ALIGN, TELEGRAPH, RELOAD, DYING, RETREAT }
 
 const POD_HP := 6
 const ENGAGE_AHEAD := 30.0
+## Max speed (units/s) at which the boss closes to KEEP_AHEAD (no teleport).
+const APPROACH_SPEED := 12.0
 const KEEP_AHEAD := 15.0
 const ARENA_SPEED := 1.5
 const ALIGN_TIME := 1.8
@@ -69,7 +71,7 @@ func _ready() -> void:
 
 ## Runs the fight state machine.
 func _physics_process(delta: float) -> void:
-	if world == null: return
+	if world == null or not should_act(world.state): return
 	var ahead := world.ship.global_position.z - global_position.z
 	match state:
 		State.WAIT:
@@ -84,7 +86,7 @@ func _physics_process(delta: float) -> void:
 			return
 		State.DYING:
 			return
-	position.z = world.ship.global_position.z - KEEP_AHEAD
+	position.z = approach_z(position.z, world.ship.global_position.z - KEEP_AHEAD, delta)
 	_elapsed += delta
 	if _elapsed >= Difficulty.boss_time_limit(GameState.loop_index):
 		_retreat()
@@ -105,6 +107,16 @@ func _physics_process(delta: float) -> void:
 				_enter(State.RELOAD, RELOAD_TIME)
 		State.RELOAD:
 			if _timer <= 0.0: _enter(State.ALIGN, ALIGN_TIME)
+
+
+## Moves `current_z` toward `target_z` at most APPROACH_SPEED * delta.
+static func approach_z(current_z: float, target_z: float, delta: float) -> float:
+	return move_toward(current_z, target_z, APPROACH_SPEED * delta)
+
+
+## True while the game is running (the boss idles after game over).
+static func should_act(world_state: int) -> bool:
+	return world_state != GameWorld.State.OVER
 
 
 ## Weak point hit (called through the pod hitbox).
@@ -140,6 +152,8 @@ func _launch() -> void:
 ## Explodes in stages and awards the kill bonus.
 func _die() -> void:
 	state = State.DYING
+	for c in world.entities.get_children():
+		if c is BossMissile and not c.is_dead(): c.die(false)
 	var bonus := BASE_POINTS + LOOP_POINTS * GameState.loop_index
 	Sfx.play(&"boss_down")
 	for i in 6:

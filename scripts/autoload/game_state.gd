@@ -9,7 +9,7 @@ signal options_changed
 var keeper := ScoreKeeper.new()
 var high_scores := HighScores.new()
 var loop_index := 0
-var radars_destroyed := 0
+var progress := LoopProgress.new()
 var options := {
 	"invert_altitude": false,
 	"altitude_line": true,
@@ -29,7 +29,7 @@ func _ready() -> void:
 func new_game() -> void:
 	keeper.reset()
 	loop_index = 0
-	radars_destroyed = 0
+	progress.reset()
 
 
 ## Sets an option, applies and persists it.

@@ -6,6 +6,8 @@ signal finished
 
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789."
 const TABLE_TIME := 5.0
+## Seconds during which input is ignored (players are often still mashing fire).
+const INPUT_DELAY := 0.8
 
 var _initials := [0, 0, 0]
 var _cursor := 0
@@ -15,6 +17,12 @@ var _info: Label
 var _entry: Label
 var _table: Label
 var _timer := 0.0
+var _elapsed := 0.0
+
+
+## True once enough time has passed to accept initials input.
+static func accepts_input(elapsed: float) -> bool:
+	return elapsed >= INPUT_DELAY
 
 
 ## Builds the overlay and decides whether initials are needed.
@@ -48,6 +56,8 @@ func _ready() -> void:
 
 ## Handles initials entry or waits on the table.
 func _process(delta: float) -> void:
+	_elapsed += delta
+	if not accepts_input(_elapsed): return
 	if not _entering:
 		_timer -= delta
 		if _timer <= 0.0 or Input.is_action_just_pressed("fire") and _timer < TABLE_TIME - 1.0:

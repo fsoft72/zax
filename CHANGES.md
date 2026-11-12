@@ -16,3 +16,4 @@
 - HUD: score, high score, lives, FUEL bar, altimeter with next-gap band and alarm flash, phase banners, boss pod pips. Passed walls fade so they never hide the ship.
 - Screens: title (3D backdrop, logo, menu, high scores), options (invert altitude, altitude line, volume, fullscreen), pause, game over with initials entry; `main.gd` flow.
 - Polish: denser tinted starfield; Linux export preset (`build/zax.x86_64`); README.
+- Review fixes: radars counted once per loop (`LoopProgress`), defeated boss never respawns and its missiles are destroyed, single life loss per death (`CrashGate`), boss approaches smoothly, boss idles after game over, initials entry ignores input for 0.8s.
