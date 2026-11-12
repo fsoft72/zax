@@ -28,6 +28,8 @@ static var ENTITY_TYPES := {
 	"fighter": Fighter,
 	"asteroid": Asteroid,
 	"boss": Boss,
+	"capsule": Capsule,
+	"raider": Raider,
 }
 
 var state := State.PLAYING
@@ -77,6 +79,7 @@ func _ready() -> void:
 	ship = PlayerShip.new()
 	ship.shots_parent = shots
 	ship.crashed.connect(_on_ship_crashed)
+	ship.picked.connect(_on_capsule_picked)
 	add_child(ship)
 	debug = DebugCapture.new()
 	debug.screenshots_enabled = get_parent() == get_tree().root
@@ -89,6 +92,7 @@ func _ready() -> void:
 	runner.phase_started.connect(_on_phase_started)
 	_start_loop(float(DebugCapture.arg_value("distance", "0")))
 	fuel.amount = float(DebugCapture.arg_value("fuel", str(Fuel.FUEL_MAX)))
+	ship.weapon_level = clampi(int(DebugCapture.arg_value("gun", "0")), WeaponLevel.BASE, WeaponLevel.FAN)
 
 
 ## Cheats while flying: Q grants an extra life, I gives 5 s of invulnerability.
@@ -233,6 +237,30 @@ func on_boss_escaped() -> void:
 	boss = null
 
 
+## Applies a collected capsule.
+func _on_capsule_picked(capsule: Capsule) -> void:
+	effects.spark(capsule.global_position)
+	Sfx.play(&"ui_select", 1.3)
+	match capsule.kind:
+		"life":
+			GameState.keeper.grant_life()
+			Sfx.play(&"extra_life")
+			show_banner("EXTRA LIFE", "")
+		"fuel":
+			fuel.refill(CapsuleKind.FUEL_AMOUNT)
+			show_banner("FUEL", "+%d" % int(CapsuleKind.FUEL_AMOUNT))
+		"invuln":
+			ship.grant_invulnerability(CapsuleKind.INVULN_TIME)
+			show_banner("INVULNERABLE", "%d SECONDS" % int(CapsuleKind.INVULN_TIME))
+		"power":
+			if WeaponLevel.is_max(ship.weapon_level):
+				on_entity_destroyed(null, CapsuleKind.MAX_POWER_POINTS)
+				show_banner("MAX POWER", "+%d" % CapsuleKind.MAX_POWER_POINTS)
+			else:
+				ship.weapon_level = WeaponLevel.upgrade(ship.weapon_level)
+				show_banner("POWER UP", WeaponLevel.display_name(ship.weapon_level))
+
+
 ## Index of the current phase and its name for the HUD.
 func _on_phase_started(_index: int, p_name: String, kind: String) -> void:
 	phase_name = p_name
@@ -273,6 +301,7 @@ func _respawn() -> void:
 	scroll_speed = scroll_target
 	fuel.fill()
 	ship.respawn(0.0, RESPAWN_ALT, RESPAWN_INVULN)
+	ship.weapon_level = WeaponLevel.BASE
 	state = State.PLAYING
 	crash_gate.rearm()
 
@@ -310,7 +339,7 @@ func _update_alarm() -> void:
 	var best := 0.0
 	var ship_alt := ship.motion.position.y
 	for c in entities.get_children():
-		if not (c is Fighter or c is BossMissile): continue
+		if not (c is Fighter or c is Raider or c is BossMissile): continue
 		if (c as Destructible).is_dead(): continue
 		var ahead: float = ship.global_position.z - (c as Node3D).global_position.z
 		if ahead < 0.0 or ahead > ALARM_RANGE: continue

@@ -81,7 +81,7 @@ func _process(_delta: float) -> void:
 	var keeper := GameState.keeper
 	_score.text = "SCORE " + format_score(keeper.score)
 	_hi.text = "HI " + format_score(maxi(GameState.high_scores.top_score(), keeper.score))
-	_phase.text = "LOOP %d  %s" % [GameState.loop_index + 1, world.phase_name]
+	_phase.text = "LOOP %d  %s\nGUN %s" % [GameState.loop_index + 1, world.phase_name, WeaponLevel.display_name(world.ship.weapon_level)]
 	_altimeter.altitude = world.ship.motion.position.y
 	_altimeter.gap = world.runner.next_wall_gap(world.distance)
 	_altimeter.alarm = world.alarm_strength

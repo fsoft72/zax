@@ -12,6 +12,8 @@ static func builders() -> Dictionary:
 		"fighter": EnemyMeshes.fighter,
 		"missile": EnemyMeshes.missile,
 		"asteroid": EnemyMeshes.asteroid,
+		"raider": EnemyMeshes.raider,
+		"capsule": EnemyMeshes.capsule,
 		"fuel_tank": FortressMeshes.fuel_tank,
 		"turret_base": FortressMeshes.turret_base,
 		"turret_head": FortressMeshes.turret_head,

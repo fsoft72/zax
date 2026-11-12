@@ -30,7 +30,13 @@ godot --headless --path . --export-release Linux build/zax.x86_64
 - Tests: `tests/run.sh` (headless, exit code 0 on success).
 - Rebake meshes after editing `scripts/meshes/*`: `godot --headless --path . -s tools/build_assets.gd`.
 - Mesh preview: `godot --path . -s tools/preview_meshes.gd -- /tmp/preview.png [mesh_name]`.
-- Developer args (after `--`): `play`, `autopilot`, `distance=<n>`, `lives=<n>`, `fuel=<n>`,
+- Developer args (after `--`): `play`, `autopilot`, `distance=<n>`, `lives=<n>`, `fuel=<n>`, `gun=<0-4>`,
   `capture=<prefix> times=<t1,t2>` (automated screenshots). F12 saves a screenshot.
 
 Design: `docs/superpowers/specs/2026-11-12-zax-design.md`. Plan: `docs/superpowers/plans/2026-11-12-zax.md`.
+
+## Capsules and power-ups
+
+Rotating capsules float at fixed spots in every phase; fly into them to collect (shots pass through):
+`1UP` extra life (rare), `F` +25 fuel (common), `I` 5 s invulnerability, `P` weapon upgrade.
+Weapon ladder: TWIN -> RAPID (double fire rate) -> TRIPLE -> QUAD -> FAN; lost on death, extra `P` at FAN = 500 points.

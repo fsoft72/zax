@@ -20,3 +20,4 @@
 - Laser barriers now always have a visible gap (outlined like walls, shown on the altimeter) on top of their on/off timing; fixed barriers starting 'off' being invisible but solid; dimmer beams.
 - Cheat: Q grants an extra life while flying.
 - Cheat: I grants 5 seconds of invulnerability (ship blinks) while flying.
+- Capsules (life/fuel/invulnerability/power) placed in every phase; weapon ladder TWIN, RAPID, TRIPLE, QUAD, FAN (reset on death, shown in HUD); new Raider attack planes flying straight at the ship in waves in every phase, firing only straight ahead.
