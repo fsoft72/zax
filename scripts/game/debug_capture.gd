@@ -10,6 +10,8 @@ var _times: Array[float] = []
 var _elapsed := 0.0
 var _index := 0
 var autopilot := false
+## When false, only the autopilot flag is read (avoids duplicate captures).
+var screenshots_enabled := true
 
 
 ## Parses command-line args.
@@ -32,7 +34,7 @@ static func arg_value(key: String, fallback: String) -> String:
 
 ## Handles F12 screenshots.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.keycode != KEY_F12: return
+	if not screenshots_enabled or not event is InputEventKey or not event.pressed or event.keycode != KEY_F12: return
 	var path := "user://shot_%d.png" % Time.get_ticks_msec()
 	get_viewport().get_texture().get_image().save_png(path)
 	print("Screenshot saved: ", ProjectSettings.globalize_path(path))
@@ -40,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Takes scheduled captures.
 func _process(delta: float) -> void:
-	if _prefix == "" or _index >= _times.size(): return
+	if not screenshots_enabled or _prefix == "" or _index >= _times.size(): return
 	_elapsed += delta
 	if _elapsed < _times[_index]: return
 	get_viewport().get_texture().get_image().save_png("%s_%d.png" % [_prefix, _index])

@@ -14,3 +14,4 @@
 - Level: `LevelData` (Fortress A, Deep Space, Fortress B, WARDEN arena), `LevelRunner` (streaming, checkpoints, next wall gap), full `GameWorld` rules (fuel, deaths/respawn, score, altitude alarm, loops).
 - Boss "WARDEN" walker with missile pod weak point (6 hits) and homing missile.
 - HUD: score, high score, lives, FUEL bar, altimeter with next-gap band and alarm flash, phase banners, boss pod pips. Passed walls fade so they never hide the ship.
+- Screens: title (3D backdrop, logo, menu, high scores), options (invert altitude, altitude line, volume, fullscreen), pause, game over with initials entry; `main.gd` flow.

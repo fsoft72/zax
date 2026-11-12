@@ -78,6 +78,7 @@ func _ready() -> void:
 	ship.crashed.connect(_on_ship_crashed)
 	add_child(ship)
 	debug = DebugCapture.new()
+	debug.screenshots_enabled = get_parent() == get_tree().root
 	add_child(debug)
 	hud = Hud.new()
 	add_child(hud)
@@ -86,6 +87,7 @@ func _ready() -> void:
 	runner.spawn_provider = func(i: int) -> Array: return LevelData.phases(GameState.loop_index, GameState.radars_destroyed)[i]["spawns"]
 	runner.phase_started.connect(_on_phase_started)
 	_start_loop(float(DebugCapture.arg_value("distance", "0")))
+	fuel.amount = float(DebugCapture.arg_value("fuel", str(Fuel.FUEL_MAX)))
 
 
 ## Main update: scroll, streaming, fuel, alarm, readability aids.
