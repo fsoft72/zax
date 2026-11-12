@@ -91,13 +91,19 @@ func _ready() -> void:
 	fuel.amount = float(DebugCapture.arg_value("fuel", str(Fuel.FUEL_MAX)))
 
 
-## Q grants an extra life while flying.
+## Cheats while flying: Q grants an extra life, I gives 5 s of invulnerability.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("cheat_life") or state != State.PLAYING: return
-	GameState.keeper.grant_life()
-	Sfx.play(&"extra_life")
-	show_banner("EXTRA LIFE", "")
-	get_viewport().set_input_as_handled()
+	if state != State.PLAYING: return
+	if event.is_action_pressed("cheat_life"):
+		GameState.keeper.grant_life()
+		Sfx.play(&"extra_life")
+		show_banner("EXTRA LIFE", "")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("cheat_invuln"):
+		ship.grant_invulnerability(PlayerShip.INVULN_CHEAT_TIME)
+		Sfx.play(&"ui_select")
+		show_banner("INVULNERABLE", "%d SECONDS" % int(PlayerShip.INVULN_CHEAT_TIME))
+		get_viewport().set_input_as_handled()
 
 
 ## Main update: scroll, streaming, fuel, alarm, readability aids.

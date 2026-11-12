@@ -13,6 +13,7 @@ keep your fuel up by shooting tanks, survive deep space and bring down the WARDE
 | Fire | Space, J | A, X, RT |
 | Pause | Esc, P | Start |
 | Extra life (cheat) | Q | - |
+| 5 s invulnerability (cheat) | I | - |
 
 Altitude control can be inverted in Options.
 
