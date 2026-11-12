@@ -10,6 +10,8 @@ const FIRE_INTERVAL := 0.13
 const CANNON_X := 1.5
 const HITBOX_SIZE := Vector3(2.2, 0.45, 2.2)
 const LINE_DASH := 0.35
+## Duration (s) of the invulnerability cheat.
+const INVULN_CHEAT_TIME := 5.0
 
 var motion := ShipMotion.new()
 var can_control := true
@@ -101,6 +103,17 @@ func respawn(x: float, altitude: float, invuln_time: float) -> void:
 	invulnerable = invuln_time > 0.0
 	visible = true
 	can_control = true
+
+
+## Makes the ship invulnerable (blinking) for at least `seconds`.
+func grant_invulnerability(seconds: float) -> void:
+	_blink = maxf(_blink, seconds)
+	invulnerable = true
+
+
+## Seconds of invulnerability left.
+func invulnerability_left() -> float:
+	return maxf(_blink, 0.0)
 
 
 ## Hides the ship and disables control (on crash).

@@ -73,3 +73,21 @@ func test_cheat_life_bound_to_q() -> void:
 	for ev in InputMap.action_get_events("cheat_life"):
 		if ev is InputEventKey and ev.physical_keycode == KEY_Q: bound = true
 	assert_true(bound, "Q not bound")
+
+
+## The invulnerability cheat lasts INVULN_CHEAT_TIME seconds.
+func test_grant_invulnerability() -> void:
+	var ship := PlayerShip.new()
+	ship.grant_invulnerability(PlayerShip.INVULN_CHEAT_TIME)
+	assert_true(ship.invulnerable, "ship should be invulnerable")
+	assert_eq(ship.invulnerability_left(), 5.0)
+	ship.free()
+
+
+## The invulnerability cheat is bound to I.
+func test_cheat_invuln_bound_to_i() -> void:
+	Controls.register_actions()
+	var bound := false
+	for ev in InputMap.action_get_events("cheat_invuln") if InputMap.has_action("cheat_invuln") else []:
+		if ev is InputEventKey and ev.physical_keycode == KEY_I: bound = true
+	assert_true(bound, "I not bound")
