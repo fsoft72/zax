@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Deep space backdrop: stars below and around the track that drift slower than
 ## the foreground (fake parallax).
 
-const STAR_COUNT := 700
+const STAR_COUNT := 1500
 const RANGE := 220.0
 const FRONT := 50.0
 const PARALLAX := 0.45
@@ -29,8 +29,11 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in STAR_COUNT:
 		_base.append(Vector3(rng.randf_range(-70.0, 90.0), rng.randf_range(-45.0, -8.0), rng.randf_range(0.0, RANGE)))
-		var b := rng.randf_range(0.6, 2.4)
-		var tint := Color(0.8, 0.9, 1.0) if rng.randf() < 0.8 else Color(1.0, 0.8, 0.6)
+		var b := rng.randf_range(0.5, 2.6)
+		var roll := rng.randf()
+		var tint := Color(0.8, 0.9, 1.0)
+		if roll > 0.8: tint = Color(1.0, 0.8, 0.6)
+		elif roll > 0.7: tint = Color(0.9, 0.5, 1.0)
 		multimesh.set_instance_color(i, tint * b)
 
 
