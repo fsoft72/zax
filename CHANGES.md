@@ -18,3 +18,4 @@
 - Polish: denser tinted starfield; Linux export preset (`build/zax.x86_64`); README.
 - Review fixes: radars counted once per loop (`LoopProgress`), defeated boss never respawns and its missiles are destroyed, single life loss per death (`CrashGate`), boss approaches smoothly, boss idles after game over, initials entry ignores input for 0.8s.
 - Laser barriers now always have a visible gap (outlined like walls, shown on the altimeter) on top of their on/off timing; fixed barriers starting 'off' being invisible but solid; dimmer beams.
+- Cheat: Q grants an extra life while flying.

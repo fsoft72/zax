@@ -12,6 +12,7 @@ keep your fuel up by shooting tanks, survive deep space and bring down the WARDE
 | Altitude (pull back = climb) | W/S, Up/Down | Left stick, D-pad |
 | Fire | Space, J | A, X, RT |
 | Pause | Esc, P | Start |
+| Extra life (cheat) | Q | - |
 
 Altitude control can be inverted in Options.
 

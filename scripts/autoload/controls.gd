@@ -11,6 +11,7 @@ const KEY_BINDINGS := {
 	"stick_down": [KEY_S, KEY_DOWN],
 	"fire": [KEY_SPACE, KEY_J],
 	"pause": [KEY_ESCAPE, KEY_P],
+	"cheat_life": [KEY_Q],
 }
 
 ## Action name -> list of joypad buttons.

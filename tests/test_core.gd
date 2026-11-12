@@ -56,3 +56,20 @@ func test_difficulty_scaling() -> void:
 	assert_eq(Difficulty.gap_shrink(10), 0.6)
 	assert_eq(Difficulty.boss_time_limit(0), 45.0)
 	assert_eq(Difficulty.boss_time_limit(10), 30.0)
+
+
+## The cheat key grants exactly one extra life.
+func test_grant_life() -> void:
+	var keeper := ScoreKeeper.new()
+	keeper.grant_life()
+	assert_eq(keeper.lives, ScoreKeeper.START_LIVES + 1)
+
+
+## The extra life cheat is bound to Q.
+func test_cheat_life_bound_to_q() -> void:
+	Controls.register_actions()
+	assert_true(InputMap.has_action("cheat_life"), "cheat_life action missing")
+	var bound := false
+	for ev in InputMap.action_get_events("cheat_life"):
+		if ev is InputEventKey and ev.physical_keycode == KEY_Q: bound = true
+	assert_true(bound, "Q not bound")

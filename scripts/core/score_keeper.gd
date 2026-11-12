@@ -29,6 +29,11 @@ func add(points: int) -> bool:
 	return awarded
 
 
+## Adds one life (extra life cheat).
+func grant_life() -> void:
+	lives += 1
+
+
 ## Removes one life; returns true when the game is over.
 func lose_life() -> bool:
 	lives = maxi(lives - 1, 0)

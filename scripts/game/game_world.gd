@@ -91,6 +91,15 @@ func _ready() -> void:
 	fuel.amount = float(DebugCapture.arg_value("fuel", str(Fuel.FUEL_MAX)))
 
 
+## Q grants an extra life while flying.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("cheat_life") or state != State.PLAYING: return
+	GameState.keeper.grant_life()
+	Sfx.play(&"extra_life")
+	show_banner("EXTRA LIFE", "")
+	get_viewport().set_input_as_handled()
+
+
 ## Main update: scroll, streaming, fuel, alarm, readability aids.
 func _physics_process(delta: float) -> void:
 	if state == State.OVER: return
