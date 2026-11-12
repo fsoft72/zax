@@ -26,11 +26,14 @@ func test_lengths_align_to_chunks() -> void:
 		assert_eq(fmod(p["length"], FloorStrip.CHUNK_LENGTH), 0.0, p["name"])
 
 
-## Every wall gap stays passable after heavy loop shrinking and inside the corridor.
+## Every wall and laser barrier has a gap that stays passable after heavy loop
+## shrinking and lies inside the corridor.
 func test_gaps_passable() -> void:
 	for p in LevelData.phases(9, 0):
 		for s in p["spawns"]:
-			if s["type"] != "wall": continue
+			if s["type"] != "wall" and s["type"] != "barrier": continue
+			assert_true(s.has("gap"), "%s at %s has no gap" % [s["type"], s["at"]])
+			if not s.has("gap"): continue
 			var g: Array = s["gap"]
 			assert_true(g[3] >= 1.4 - 0.001, "gap too thin at %s" % s["at"])
 			assert_true(g[1] >= 0.0 and g[1] + g[3] >= AltitudeMath.ALT_MIN + 0.7, "gap unreachable at %s" % s["at"])
@@ -114,3 +117,10 @@ func test_runner_next_wall_gap() -> void:
 	r.update(20.0)
 	var g := r.next_wall_gap(20.0)
 	assert_eq(g, Rect2(-5.0, 0.0, 10.0, 4.0))
+
+
+## Barrier gaps are reported to the altimeter like wall gaps.
+func test_runner_reports_barrier_gap() -> void:
+	var r := _runner([])
+	r.update(190.0)
+	assert_eq(r.next_wall_gap(190.0), Rect2(-9.2, 0.0, 9.2, 3.0))

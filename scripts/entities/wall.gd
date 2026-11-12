@@ -36,7 +36,7 @@ func _ready() -> void:
 		add_child(mi)
 		_blocks.append(mi)
 		Hitbox.box(self, b.size, b.get_center(), Layers.SOLID, 0)
-	_outline()
+	build_outline(self, gap, WallLayout.WALL_THICKNESS * 0.5 + 0.05)
 
 
 ## Fades the wall once the ship has passed it so it never hides the ship.
@@ -59,28 +59,28 @@ static func _shared_faded_material() -> StandardMaterial3D:
 	return _faded_material
 
 
-## Glowing trim around the gap so its altitude band reads at a glance.
-func _outline() -> void:
-	var x0 := gap.position.x
-	var x1 := gap.end.x
-	var y0 := gap.position.y
-	var y1 := minf(gap.end.y, HEIGHT)
-	var z := WallLayout.WALL_THICKNESS * 0.5 + 0.05
-	_trim(Vector3((x0 + x1) * 0.5, y0, z), Vector3(x1 - x0, 1, 1), 0.0)
-	if y1 < HEIGHT: _trim(Vector3((x0 + x1) * 0.5, y1, z), Vector3(x1 - x0, 1, 1), 0.0)
-	_trim(Vector3(x0, (y0 + y1) * 0.5, z), Vector3(y1 - y0, 1, 1), PI * 0.5)
-	_trim(Vector3(x1, (y0 + y1) * 0.5, z), Vector3(y1 - y0, 1, 1), PI * 0.5)
+## Adds glowing trim around `gap` (clamped to the corridor) under `parent` at depth `z`,
+## so the passage reads at a glance. Shared by walls and laser barriers.
+static func build_outline(parent: Node3D, gap_rect: Rect2, z: float) -> void:
+	var x0 := maxf(gap_rect.position.x, -HALF_WIDTH)
+	var x1 := minf(gap_rect.end.x, HALF_WIDTH)
+	var y0 := gap_rect.position.y
+	var y1 := minf(gap_rect.end.y, HEIGHT)
+	if y0 > 0.01: _trim(parent, Vector3((x0 + x1) * 0.5, y0, z), x1 - x0, 0.0)
+	if y1 < HEIGHT: _trim(parent, Vector3((x0 + x1) * 0.5, y1, z), x1 - x0, 0.0)
+	if x0 > -HALF_WIDTH + 0.01: _trim(parent, Vector3(x0, (y0 + y1) * 0.5, z), y1 - y0, PI * 0.5)
+	if x1 < HALF_WIDTH - 0.01: _trim(parent, Vector3(x1, (y0 + y1) * 0.5, z), y1 - y0, PI * 0.5)
 
 
-## Adds one trim bar.
-func _trim(pos: Vector3, scale_v: Vector3, roll: float) -> void:
+## Adds one trim bar of the given length.
+static func _trim(parent: Node3D, pos: Vector3, length: float, roll: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = MeshCatalog.get_mesh("wall_trim")
 	mi.position = pos
 	mi.rotation.z = roll
-	mi.scale = scale_v
+	mi.scale = Vector3(length, 1.0, 1.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	parent.add_child(mi)
 
 
 ## Shared wall shader material.

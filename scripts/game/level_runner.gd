@@ -114,6 +114,6 @@ func _load_phase(i: int, min_distance: float) -> void:
 		if abs_at < min_distance: continue
 		var item := {"abs": abs_at, "spec": spec}
 		_pending.append(item)
-		if spec["type"] == "wall": _walls.append(item)
+		if spec.has("gap"): _walls.append(item)
 	_pending.sort_custom(func(a, b): return a["abs"] < b["abs"])
 	_walls.sort_custom(func(a, b): return a["abs"] < b["abs"])

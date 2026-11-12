@@ -2,7 +2,7 @@ class_name LevelData
 extends RefCounted
 ## Hand-authored layouts for the four phases of a loop.
 ## Spawn spec: {"at": distance within phase, "type": String, "x": float, ...params}.
-## Wall gaps: [x_min, alt_min, width, height]; +-9.2 means "open to the side".
+## Wall and barrier gaps: [x_min, alt_min, width, height]; +-9.2 means "open to the side".
 
 const BASE_FIGHTERS := 18
 const FIGHTERS_PER_RADAR := 2
@@ -23,17 +23,17 @@ const FORTRESS_A := [
 	[130, "wall", 0, {"gap": [L, 4.0, 18.4, 4.2]}],
 	[150, "silo", 0], [160, "tank", 4],
 	[180, "radar", -4],
-	[200, "barrier", 0, {"on": 2.0, "off": 1.8}],
+	[200, "barrier", 0, {"on": 2.0, "off": 1.8, "gap": [L, 0.0, 9.2, 3.0]}],
 	[225, "turret", -4], [235, "turret", 4], [250, "tank", 0],
 	[270, "wall", 0, {"gap": [L, 0.0, 9.2, 2.6]}],
 	[290, "silo", 3], [300, "tank", -3],
 	[320, "wall", 0, {"gap": [0.0, 2.0, 9.2, 2.6]}],
 	[340, "tank", 2], [350, "radar", 4],
-	[370, "barrier", 0, {"on": 1.6, "off": 1.6, "alt_min": 0.0, "alt_max": 3.6}],
+	[370, "barrier", 0, {"on": 1.6, "off": 1.6, "gap": [L, 3.6, 18.4, 4.6]}],
 	[395, "turret", 0], [410, "silo", -4], [420, "tank", 4],
 	[440, "wall", 0, {"gap": [-3.0, 4.2, 6.0, 2.6]}],
 	[460, "tank", -4], [470, "turret", 3],
-	[490, "barrier", 0, {"on": 1.8, "off": 1.6, "phase": 1.0}],
+	[490, "barrier", 0, {"on": 1.8, "off": 1.6, "phase": 1.0, "gap": [0.0, 3.5, 9.2, 3.0]}],
 	[515, "radar", 0], [525, "tank", 3],
 	[545, "wall", 0, {"gap": [L, 0.0, 18.4, 2.4]}],
 	[565, "tank", -2], [580, "turret", 4],
@@ -46,17 +46,17 @@ const FORTRESS_B := [
 	[100, "tracer", 3], [108, "turret", -4],
 	[120, "wall", 0, {"gap": [L, 4.5, 14.2, 2.2]}],
 	[135, "tank", 0], [145, "tracer", -3], [150, "tracer", 3],
-	[165, "barrier", 0, {"on": 1.4, "off": 1.4}],
+	[165, "barrier", 0, {"on": 1.4, "off": 1.4, "gap": [-3.0, 1.0, 6.0, 2.4]}],
 	[185, "silo", 0], [195, "tank", 4],
 	[210, "wall", 0, {"gap": [-2.0, 2.6, 4.0, 2.0]}],
 	[225, "radar", -4], [235, "tracer", 2],
-	[250, "barrier", 0, {"on": 1.5, "off": 1.5, "alt_min": 3.5, "alt_max": 8.2}],
+	[250, "barrier", 0, {"on": 1.5, "off": 1.5, "gap": [L, 0.0, 18.4, 3.5]}],
 	[270, "tank", -3], [280, "turret", 3],
 	[295, "wall", 0, {"gap": [L, 0.0, 13.2, 2.0]}],
 	[310, "tracer", -1], [318, "tracer", 4],
 	[335, "wall", 0, {"gap": [2.0, 4.6, 7.2, 2.0]}],
 	[350, "tank", 2], [360, "silo", -3],
-	[380, "barrier", 0, {"on": 1.6, "off": 1.4, "phase": 0.8}],
+	[380, "barrier", 0, {"on": 1.6, "off": 1.4, "phase": 0.8, "gap": [2.0, 4.0, 7.2, 2.4]}],
 	[400, "tracer", 0], [410, "turret", -4], [420, "tank", 4],
 	[440, "wall", 0, {"gap": [-5.0, 2.0, 4.0, 2.0]}],
 	[455, "wall", 0, {"gap": [1.0, 3.5, 4.0, 2.0]}],
@@ -98,7 +98,7 @@ static func _expand(rows: Array, shrink: float) -> Array:
 	for row in rows:
 		var spec := {"at": float(row[0]), "type": row[1], "x": float(row[2])}
 		if row.size() > 3: spec.merge(row[3].duplicate(true))
-		if spec["type"] == "wall": spec["gap"] = _shrunk(spec["gap"], shrink)
+		if spec.has("gap"): spec["gap"] = _shrunk(spec["gap"], shrink)
 		out.append(spec)
 	return out
 

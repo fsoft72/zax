@@ -53,3 +53,10 @@ func test_boss_idle_after_game_over() -> void:
 func test_game_over_input_delay() -> void:
 	assert_true(not GameOverScreen.accepts_input(0.1), "too early")
 	assert_true(GameOverScreen.accepts_input(GameOverScreen.INPUT_DELAY + 0.01), "after delay")
+
+
+## A barrier only blocks outside its gap and starts with the correct solidity.
+func test_barrier_cycle_state() -> void:
+	assert_eq(LaserBarrier.is_on_at(0.0, 2.0, 1.6), true)
+	assert_eq(LaserBarrier.is_on_at(2.5, 2.0, 1.6), false)
+	assert_eq(LaserBarrier.is_on_at(3.7, 2.0, 1.6), true)
