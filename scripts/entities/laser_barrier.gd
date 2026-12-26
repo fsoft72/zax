@@ -42,11 +42,11 @@ func _ready() -> void:
 		add_child(p)
 	_beams = Node3D.new()
 	add_child(_beams)
-	var beam_mat := Palette.bolt_material(Palette.ENEMY_ENERGY, 3.2, 18.0)
+	var beam_mat := Palette.bolt_material(Palette.BARRIER_ENERGY, 3.2, 18.0)
 	var sheet_mat := ShaderMaterial.new()
 	sheet_mat.shader = load("res://shaders/energy_field.gdshader")
 	for x in [-5.0, 0.0, 5.0]:
-		var glow := Fx.light(Palette.ENEMY_ENERGY, 1.6, 6.5)
+		var glow := Fx.light(Palette.BARRIER_ENERGY, 1.6, 6.5)
 		glow.position = Vector3(x, 1.2, 0.0)
 		_beams.add_child(glow)
 	for b in WallLayout.blocks(HALF_WIDTH, Wall.HEIGHT, gap):

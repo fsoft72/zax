@@ -15,12 +15,13 @@ const PIPES_X := 10.75
 ## Brightness of the scenery outside the corridor.
 const FLANK_SHADE := 0.42
 const PIPES_SHADE := 0.16
-## Deck moods as [plate tint, lamp color], picked per phase.
+## Phase moods as [plate tint, lamp color, scenery tint, landmark model], picked per phase.
 const THEMES := {
-	"FORTRESS A": [Vector3(1.0, 1.0, 1.0), Color(0.2, 0.8, 1.0)],
-	"FORTRESS B": [Vector3(1.22, 0.96, 0.76), Color(1.0, 0.5, 0.1)],
-	"WARDEN": [Vector3(1.12, 0.74, 0.76), Color(1.0, 0.12, 0.1)],
+	"FORTRESS A": [Vector3(1.0, 1.0, 1.0), Color(0.2, 0.8, 1.0), Vector3(1.0, 1.0, 1.0), ""],
+	"FORTRESS B": [Vector3(1.25, 0.9, 0.66), Color(1.0, 0.5, 0.1), Vector3(1.5, 1.0, 0.62), "mod_refinery"],
+	"WARDEN": [Vector3(0.95, 0.56, 0.6), Color(1.0, 0.12, 0.1), Vector3(1.35, 0.62, 0.66), "mod_reactor"],
 }
+const LANDMARK_CHANCE := 0.4
 const FLANK_COLUMNS := [14.7, 19.9]
 ## Flank modules. The camera looks from the right, so only low ones may stand there.
 const MODULES_LEFT := ["mod_block", "mod_tower", "mod_vent", "mod_tanks", "mod_pad", "mod_block"]
@@ -28,6 +29,8 @@ const MODULES_RIGHT := ["mod_block", "mod_vent", "mod_tanks", "mod_pad", "mod_ve
 
 var _ranges: Array[Vector2] = []
 var _chunks := {}
+## Mood of the chunk being built.
+var _theme: Array = THEMES["FORTRESS A"]
 ## Returns the phase name at a track distance; unset on the title screen.
 var phase_name_at := Callable()
 var _floor_material: ShaderMaterial
@@ -81,10 +84,10 @@ func _build_chunk(i: int) -> Node3D:
 	deck.mesh = box
 	deck.material_override = _floor_material
 	deck.position.y = -FLOOR_THICKNESS * 0.5
-	var theme: Array = THEMES["FORTRESS A"]
-	if phase_name_at.is_valid(): theme = THEMES.get(phase_name_at.call((i + 0.5) * CHUNK_LENGTH), theme)
-	deck.set_instance_shader_parameter("tint", theme[0])
-	deck.set_instance_shader_parameter("lamp_tint", theme[1])
+	_theme = THEMES["FORTRESS A"]
+	if phase_name_at.is_valid(): _theme = THEMES.get(phase_name_at.call((i + 0.5) * CHUNK_LENGTH), _theme)
+	deck.set_instance_shader_parameter("tint", _theme[0])
+	deck.set_instance_shader_parameter("lamp_tint", _theme[1])
 	chunk.add_child(deck)
 	for side in [-1.0, 1.0]:
 		var yaw := 0.0 if side > 0.0 else PI
@@ -102,7 +105,10 @@ func _model(chunk: Node3D, mesh_name: String, pos: Vector3, yaw: float) -> MeshI
 	mi.mesh = MeshCatalog.get_mesh(mesh_name)
 	mi.position = pos
 	mi.rotation.y = yaw
+	mi.set_instance_shader_parameter("tint", _theme[2])
 	mi.set_instance_shader_parameter("shade", PIPES_SHADE if mesh_name == "mod_pipes" else (1.0 if mesh_name == "parapet" else FLANK_SHADE))
+	# Occlusion is baked in the models: real shadows here would only cost a second draw.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	chunk.add_child(mi)
 	return mi
 
@@ -118,6 +124,7 @@ func _decorate(chunk: Node3D, i: int) -> void:
 				if rng.randf() < 0.12: continue
 				var z := (n + 0.5) * SEGMENT - CHUNK_LENGTH * 0.5
 				var type: String = pool[rng.randi() % pool.size()]
+				if _theme[3] != "" and rng.randf() < LANDMARK_CHANCE: type = _theme[3]
 				var pos := Vector3(column * side, 0.0, z)
 				_model(chunk, type, pos, rng.randi_range(0, 1) * PI)
 				if type == "mod_vent": _steam(chunk, pos + Vector3(0.0, 1.1, 0.0))

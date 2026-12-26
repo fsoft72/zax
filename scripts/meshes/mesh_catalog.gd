@@ -10,7 +10,7 @@ const MODELS: Array[String] = [
 	"ship", "fighter", "raider", "missile", "capsule", "asteroid_0", "asteroid_1", "asteroid_2",
 	"debris_0", "debris_1", "debris_2", "fuel_tank", "turret_base", "turret_head", "silo",
 	"radar_base", "radar_dish", "pylon", "tracer_launcher", "wall_trim", "gap_corner", "beacon",
-	"buttress", "parapet", "mod_block", "mod_vent", "mod_tanks", "mod_tower", "mod_pipes", "mod_pad",
+	"buttress", "parapet", "mod_block", "mod_vent", "mod_tanks", "mod_tower", "mod_pipes", "mod_pad", "mod_refinery", "mod_reactor",
 	"boss_body", "boss_leg", "boss_pod", "logo",
 ]
 

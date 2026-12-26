@@ -14,6 +14,7 @@ var _flight := Vector2.ZERO
 ## Builds the quad and computes the on-screen direction of forward flight.
 func _ready() -> void:
 	_material = Fx.material("space")
+	_material.render_priority = Material.RENDER_PRIORITY_MIN
 	mesh = Fx.quad()
 	material_override = _material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

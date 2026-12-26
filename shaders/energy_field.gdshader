@@ -5,7 +5,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 
 #include "res://shaders/noise.gdshaderinc"
 
-uniform vec3 color : source_color = vec3(1.0, 0.16, 0.72);
+uniform vec3 color : source_color = vec3(0.5, 0.16, 1.0);
 
 varying vec3 world_pos;
 
@@ -27,5 +27,5 @@ void fragment() {
 	float e = smoothstep(0.07, 0.0, hex_edge(p * 1.5));
 	float n = fbm(p * 0.9 + vec2(0.0, -TIME * 0.8));
 	float scan = pow(0.5 + 0.5 * sin(p.y * 2.2 - TIME * 5.0), 8.0);
-	ALBEDO = color * (0.07 + n * 0.14 + e * (0.16 + n * 0.5) + scan * 0.16);
+	ALBEDO = color * (0.14 + n * 0.24 + e * (0.16 + n * 0.5) + scan * 0.16);
 }

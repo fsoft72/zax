@@ -19,9 +19,10 @@ func explode(pos: Vector3, size: float, color := Palette.FIRE) -> void:
 	Fx.flash(self, pos, color, 2.6 * size, 0.16)
 	_puffs(pos, int(8 + 5 * size), 0.65 + 0.2 * size, 0.55 + 0.45 * size, Color(color, 1.0), 2.0 + 2.2 * size)
 	_puffs(pos, int(5 + 3 * size), 1.5 + 0.4 * size, 0.7 + 0.5 * size, Color(color, 0.45), 1.4 + 1.2 * size)
+	_smoke_column(pos, size)
 	_add(Fx.streaks(int(16 * size), 0.55 + 0.1 * size, 11.0 + 2.5 * size, color), pos)
 	for i in 3:
-		_add(_debris(i, int(3 * size), 3.5 + 1.8 * size), pos)
+		_add(_debris(i, int(2 + 4 * size), 3.5 + 1.8 * size), pos)
 	_ring(pos, 2.4 * size, color)
 	_glow(pos + Vector3(0.0, 0.5, 0.0), color, 5.0 * size, 5.0 + 3.0 * size)
 	if floor_present and pos.y < SCORCH_ALTITUDE: _scorch(pos, 1.3 * size)
@@ -68,6 +69,19 @@ func _puffs(pos: Vector3, amount: int, lifetime: float, size: float, tint: Color
 	_add(p, pos)
 
 
+## Slow smoke that keeps rising after the fire is gone.
+func _smoke_column(pos: Vector3, size: float) -> void:
+	var p := Fx.puffs(int(4 + 3 * size), 2.4, 0.5 + 0.45 * size, Color(1.0, 1.0, 1.0, 0.0))
+	p.explosiveness = 0.55
+	p.spread = 35.0
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 1.4 + size
+	p.gravity = Vector3(0.0, 1.0, 0.0) if floor_present else Vector3.ZERO
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	_add(p, pos)
+
+
 ## Tumbling hull fragments (Blender models) that rain down.
 func _debris(variant: int, amount: int, speed: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
@@ -86,8 +100,8 @@ func _debris(variant: int, amount: int, speed: float) -> CPUParticles3D:
 	p.angle_max = 360.0
 	p.angular_velocity_min = -720.0
 	p.angular_velocity_max = 720.0
-	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.4
+	p.scale_amount_min = 0.9
+	p.scale_amount_max = 2.4
 	p.scale_amount_curve = Fx.curve(1.0, 0.0)
 	p.emitting = true
 	p.finished.connect(p.queue_free)

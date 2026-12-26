@@ -3,7 +3,7 @@ extends Control
 ## Translucent cut-corner panel with an accent edge, used behind HUD readouts.
 
 const CUT := 12.0
-const FILL := Color(0.01, 0.025, 0.06, 0.72)
+const FILL := Color(0.01, 0.025, 0.06, 0.55)
 
 var accent := UiStyle.ACCENT
 

@@ -11,7 +11,7 @@ const _COLORS := {
 	"life": Color(0.3, 1.0, 0.4),
 	"fuel": Color(1.0, 0.6, 0.1),
 	"invuln": Color(0.3, 0.9, 1.0),
-	"power": Color(1.0, 0.3, 0.9),
+	"power": Color(1.0, 0.92, 0.2),
 }
 
 

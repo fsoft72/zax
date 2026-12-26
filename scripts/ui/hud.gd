@@ -10,13 +10,13 @@ var _score: Label
 var _hi: Label
 var _phase: Label
 var _altimeter: Altimeter
-var _fuel_gauge: FuelGauge
+var _fuel_gauge: SegmentGauge
 var _life_icon: Texture2D
 var _lives: Control
 var _banner: VBoxContainer
 var _banner_title: Label
 var _banner_sub: Label
-var _boss_label: Label
+var _boss_gauge: SegmentGauge
 var _banner_tween: Tween
 
 
@@ -64,11 +64,17 @@ func _ready() -> void:
 	_lives.position = Vector2(24, -46)
 	_lives.draw.connect(_draw_lives)
 	root.add_child(_lives)
-	_boss_label = UiStyle.label("", 20, UiStyle.WARN)
-	_boss_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_boss_label.position.y = 58
-	root.add_child(_boss_label)
+	_boss_gauge = SegmentGauge.new()
+	_boss_gauge.label = "WARDEN"
+	_boss_gauge.segments = Boss.POD_HP
+	_boss_gauge.color = UiStyle.WARN
+	_boss_gauge.label_width = 108.0
+	_boss_gauge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_boss_gauge.offset_left = -190
+	_boss_gauge.offset_right = 190
+	_boss_gauge.offset_top = 60
+	_boss_gauge.offset_bottom = 98
+	root.add_child(_boss_gauge)
 	_build_banner(root)
 
 
@@ -91,10 +97,8 @@ func _process(_delta: float) -> void:
 	_fuel_gauge.ratio = world.fuel.ratio()
 	_fuel_gauge.low = world.fuel.is_low()
 	_lives.queue_redraw()
-	if world.boss != null and world.boss.state != Boss.State.WAIT:
-		_boss_label.text = "POD " + "■ ".repeat(world.boss.pod_hp_left()) + "□ ".repeat(world.boss.pod_hits)
-	else:
-		_boss_label.text = ""
+	_boss_gauge.visible = world.boss != null and world.boss.state != Boss.State.WAIT
+	if _boss_gauge.visible: _boss_gauge.ratio = float(world.boss.pod_hp_left()) / Boss.POD_HP
 
 
 ## Shows a centered fading banner.
@@ -108,12 +112,12 @@ func show_banner(title: String, subtitle: String) -> void:
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, BANNER_TIME * 0.4)
 
 
-## FUEL bar at the bottom center.
+## FUEL bar in the bottom right corner, where the ship never flies.
 func _build_fuel(root: Control) -> void:
-	_fuel_gauge = FuelGauge.new()
-	_fuel_gauge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_fuel_gauge.offset_left = -220
-	_fuel_gauge.offset_right = 220
+	_fuel_gauge = SegmentGauge.new()
+	_fuel_gauge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_fuel_gauge.offset_left = -372
+	_fuel_gauge.offset_right = -12
 	_fuel_gauge.offset_top = -58
 	_fuel_gauge.offset_bottom = -14
 	root.add_child(_fuel_gauge)
@@ -162,8 +166,8 @@ func _build_banner(root: Control) -> void:
 	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_banner.offset_left = -400
 	_banner.offset_right = 400
-	_banner.offset_top = -120
-	_banner.offset_bottom = -20
+	_banner.offset_top = -245
+	_banner.offset_bottom = -145
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.modulate.a = 0.0
 	root.add_child(_banner)

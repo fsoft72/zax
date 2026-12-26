@@ -24,11 +24,13 @@
 
 ## 2026-12-26
 
-- Graphics overhaul: 34 new models made in Blender (`art/zax_models.blend`, exported to `assets/models/*.glb`) replace the procedural meshes in game. Vertex data carries color, baked AO, metallic/roughness and emission, read by one shared shader.
+- Graphics overhaul: 36 new models made in Blender (`art/zax_models.blend`, exported to `assets/models/*.glb`) replace the procedural meshes in game. Vertex data carries color, baked AO, metallic/roughness and emission, read by one shared shader.
 - Deck and walls use tiles baked from high-poly Blender geometry (`assets/textures`), with a different deck mood per phase (Fortress A, Fortress B, WARDEN).
 - New shaders in `shaders/`: nebula/planet backdrop, energy bolts, engine plumes, fireballs, shockwaves, laser field, vignette.
 - Effects rewritten: layered explosions (flash, sparks, debris, shockwave, fire to smoke, scorch mark), muzzle flashes, missile smoke trails, launch blasts, capsule pickup.
 - Lighting: ACES tonemapping, ambient occlusion, glow; the sun stays vertical so shadows still show altitude.
 - HUD restyled (panels, segmented fuel gauge, ship icons for lives); title screen with 3D logo.
 - WARDEN missile now flies nose first.
+- After an external critique: fuel gauge moved to the bottom right (it covered the ship), ground ring under the ship colored by height, calmer deck, violet barriers and yellow `P` capsules (hot pink now only means hostile shots), larger enemy bolts, passed walls vanish completely, framed WARDEN gauge, landmark models for Fortress B (refinery) and WARDEN (reactor).
+- Performance: no screen-space AO and 4096 shadow map (occlusion is baked in the models), flank scenery casts no shadows.
 - Tests for the Blender models (`tests/test_models.gd`); effect preview tool `tools/preview_effects.gd`.

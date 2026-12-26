@@ -9,6 +9,10 @@ signal picked(capsule: Capsule)
 
 const HITBOX_SIZE := Vector3(2.2, 0.45, 2.2)
 const LINE_DASH := 0.35
+## Ground ring colors at low, medium and high altitude.
+const MARKER_LOW := Color(1.0, 0.3, 0.08)
+const MARKER_MID := Color(1.0, 0.8, 0.15)
+const MARKER_HIGH := Color(0.25, 0.85, 1.0)
 ## Duration (s) of the invulnerability cheat.
 const INVULN_CHEAT_TIME := 5.0
 
@@ -29,6 +33,7 @@ var _tint: StandardMaterial3D
 var _decal: Decal
 var _line: MeshInstance3D
 var _line_mesh: ImmediateMesh
+var _marker: MeshInstance3D
 var _fire_cooldown := 0.0
 var _blink := 0.0
 var _hitbox: Area3D
@@ -64,6 +69,7 @@ func _ready() -> void:
 	_hitbox.area_entered.connect(_on_area_entered)
 	_build_decal()
 	_build_line()
+	_build_marker()
 
 
 ## Reads input, moves, fires and refreshes altitude aids.
@@ -99,7 +105,7 @@ func _fire() -> void:
 		shot.setup(scroll_speed, bolt["yaw"])
 		shots_parent.add_child(shot)
 		shot.global_position = global_position + Vector3(bolt["x"], 0.0, -1.2)
-		Fx.flash(self, Vector3(bolt["x"], 0.0, -0.75), Palette.PLAYER_ENERGY, 0.75, 0.07)
+		Fx.flash(self, Vector3(bolt["x"], 0.0, -0.75), Palette.PLAYER_ENERGY, 0.42, 0.04)
 	Sfx.play(&"laser", randf_range(0.95, 1.05), -8.0)
 	fired.emit()
 
@@ -140,8 +146,9 @@ func _update_aids(delta: float) -> void:
 	_decal.visible = floor_present and visible
 	var gap := maxf(alt - surface_height, 0.0)
 	_decal.global_position = Vector3(global_position.x, surface_height + 0.5 - 6.0, global_position.z)
-	_decal.modulate.a = clampf(1.1 - gap * 0.06, 0.45, 1.0)
+	_decal.modulate.a = clampf(1.1 - gap * 0.05, 0.65, 1.0)
 	_draw_line(gap)
+	_update_marker(gap)
 	if _blink > 0.0:
 		_blink -= delta
 		_visual.visible = int(_blink * 12.0) % 2 == 0
@@ -153,7 +160,7 @@ func _update_aids(delta: float) -> void:
 ## Draws the dashed vertical line from the ship to the surface below.
 func _draw_line(gap: float) -> void:
 	_line_mesh.clear_surfaces()
-	_line.visible = floor_present and visible and GameState.options["altitude_line"] and gap > 0.3
+	_line.visible = floor_present and visible and GameState.options["altitude_line"] and gap > 0.5
 	if not _line.visible: return
 	_line.global_position = Vector3(global_position.x, surface_height, global_position.z)
 	_line_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
@@ -162,12 +169,34 @@ func _draw_line(gap: float) -> void:
 		_line_mesh.surface_add_vertex(Vector3(0.0, y, 0.0))
 		_line_mesh.surface_add_vertex(Vector3(0.0, minf(y + LINE_DASH * 0.55, gap - 0.4), 0.0))
 		y += LINE_DASH
-	# Ground cross marker.
-	_line_mesh.surface_add_vertex(Vector3(-0.35, 0.04, 0.0))
-	_line_mesh.surface_add_vertex(Vector3(0.35, 0.04, 0.0))
-	_line_mesh.surface_add_vertex(Vector3(0.0, 0.04, -0.35))
-	_line_mesh.surface_add_vertex(Vector3(0.0, 0.04, 0.35))
 	_line_mesh.surface_end()
+
+
+## Places the ground ring under the ship; its color tells low (red) from high (cyan).
+func _update_marker(gap: float) -> void:
+	_marker.visible = floor_present and visible and GameState.options["altitude_line"]
+	if not _marker.visible: return
+	_marker.global_position = Vector3(global_position.x, surface_height + 0.06, global_position.z)
+	var height := clampf(gap / (AltitudeMath.ALT_MAX - AltitudeMath.ALT_MIN), 0.0, 1.0)
+	_marker.set_instance_shader_parameter("color", _marker_color(height))
+	_marker.scale = Vector3.ONE * lerpf(1.75, 1.2, height)
+
+
+## Ring color for a normalized height: red, then amber, then cyan.
+static func _marker_color(height: float) -> Color:
+	if height < 0.2: return MARKER_LOW.lerp(MARKER_MID, height / 0.2)
+	return MARKER_MID.lerp(MARKER_HIGH, clampf((height - 0.35) / 0.12, 0.0, 1.0))
+
+
+## Creates the ground ring.
+func _build_marker() -> void:
+	_marker = MeshInstance3D.new()
+	_marker.top_level = true
+	_marker.mesh = Fx.quad()
+	_marker.material_override = Fx.material("marker")
+	_marker.rotation.x = -PI * 0.5
+	_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_marker)
 
 
 ## Capsule pickup or crash detection.

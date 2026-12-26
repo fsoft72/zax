@@ -107,13 +107,13 @@ func _build_ui() -> void:
 	_main_box.add_theme_constant_override("separation", 8)
 	layer.add_child(_main_box)
 	var logo_space := Control.new()
-	logo_space.custom_minimum_size.y = 200
+	logo_space.custom_minimum_size.y = 84
 	_main_box.add_child(logo_space)
-	var tag := UiStyle.label("FORTRESS ASSAULT", 22, Palette.ACCENT)
+	var tag := UiStyle.label("FORTRESS ASSAULT", 26, Palette.ACCENT)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main_box.add_child(tag)
 	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 30
+	spacer.custom_minimum_size.y = 120
 	_main_box.add_child(spacer)
 	_menu = MenuList.new()
 	_main_box.add_child(_menu)
@@ -131,6 +131,13 @@ func _build_ui() -> void:
 	layer.add_child(_options)
 	_options.closed.connect(func(): _show_options(false))
 	_options.set_active(false)
+	var panel := HudFrame.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	panel.offset_left = -450
+	panel.offset_right = -110
+	panel.offset_top = -222
+	panel.offset_bottom = 176
+	layer.add_child(panel)
 	_scores = UiStyle.label("", 22)
 	_scores.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	_scores.offset_left = -420
@@ -143,7 +150,7 @@ func _build_ui() -> void:
 		var e: Dictionary = GameState.high_scores.entries[i]
 		lines.append("%2d. %s  %s" % [i + 1, e["name"], Hud.format_score(int(e["score"]))])
 	_scores.text = "\n".join(lines)
-	var help := UiStyle.label("MOVE: ARROWS/WASD/STICK   FIRE: SPACE/J/A   PULL BACK TO CLIMB", 16, Color(UiStyle.TEXT, 0.55))
+	var help := UiStyle.label("MOVE: ARROWS/WASD/STICK   FIRE: SPACE/J/A   PULL BACK TO CLIMB", 16, Color(UiStyle.TEXT, 0.85))
 	help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.offset_top = -40

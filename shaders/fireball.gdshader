@@ -5,7 +5,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 
 #include "res://shaders/noise.gdshaderinc"
 
-uniform vec3 smoke_color : source_color = vec3(0.17, 0.175, 0.20);
+uniform vec3 smoke_color : source_color = vec3(0.24, 0.235, 0.25);
 uniform float smoke_density = 0.6;
 
 varying float life;

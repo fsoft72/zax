@@ -34,7 +34,9 @@ func _physics_process(delta: float) -> void:
 ## Shared glowing bolt mesh.
 static func _shared_mesh() -> Mesh:
 	if _mesh != null: return _mesh
-	_mesh = Fx.bolt_mesh(0.21, 0.2, 0.95, Palette.bolt_material(Palette.ENEMY_ENERGY, 2.8, 30.0))
+	var mat := Palette.bolt_material(Palette.ENEMY_ENERGY, 2.8, 30.0)
+	mat.set_shader_parameter("contour", 1.0)
+	_mesh = Fx.bolt_mesh(0.3, 0.2, 1.0, mat)
 	return _mesh
 
 

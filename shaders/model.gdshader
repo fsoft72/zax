@@ -12,6 +12,7 @@ uniform float rim_strength = 0.22;
 // Darkens background scenery so the corridor keeps the focus.
 instance uniform float shade = 1.0;
 instance uniform float glow_boost = 1.0;
+instance uniform vec3 tint = vec3(1.0);
 
 varying vec3 model_pos;
 varying float blink_offset;
@@ -25,7 +26,7 @@ void fragment() {
 	float glow = UV2.x;
 	float grime = vnoise3(model_pos * 5.0) * 0.6 + vnoise3(model_pos * 17.0) * 0.4;
 	float lit = step(glow, 0.01);
-	ALBEDO = COLOR.rgb * mix(0.74, 1.12, grime) * mix(0.05, 1.0, lit) * shade;
+	ALBEDO = COLOR.rgb * mix(0.74, 1.12, grime) * mix(0.05, 1.0, lit) * shade * tint;
 	METALLIC = UV.x;
 	ROUGHNESS = clamp(UV.y + (0.5 - grime) * 0.3, 0.05, 1.0);
 	AO = COLOR.a;

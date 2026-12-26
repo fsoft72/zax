@@ -1,5 +1,7 @@
 // Full-screen deep space backdrop: nebula, ringed planet and parallax stars.
 shader_type spatial;
+// Transparent pass on purpose: pixels covered by the fortress are rejected by the depth test.
+// Starfield gives it the lowest render priority so every effect draws over it.
 render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled;
 
 #include "res://shaders/noise.gdshaderinc"

@@ -19,9 +19,6 @@ static func create(parent: Node3D) -> DirectionalLight3D:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 6.0
-	env.ssao_enabled = true
-	env.ssao_radius = 0.9
-	env.ssao_intensity = 2.2
 	env.glow_enabled = true
 	env.glow_intensity = 0.7
 	env.glow_strength = 1.0

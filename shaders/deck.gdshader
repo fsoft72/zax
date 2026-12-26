@@ -49,8 +49,11 @@ void fragment() {
 		dx.y = -dx.y;
 		dy.y = -dy.y;
 		vec2 nxy = textureGrad(deck_normal, uv, dx, dy).xy * 2.0 - 1.0;
+		nxy *= 0.7;
 		vec3 mask = textureGrad(deck_mask, uv, dx, dy).rgb;
-		float ao = textureGrad(deck_ao, uv, dx, dy).r;
+		float ao = mix(1.0, textureGrad(deck_ao, uv, dx, dy).r, 0.6);
+		// Compressed plate contrast keeps ship, shadows and shots in front.
+		float tone = mix(0.55, mask.r, 0.6);
 		nxy = transpose(rot) * nxy;
 		float nz = sqrt(max(1.0 - dot(nxy, nxy), 0.0));
 		NORMAL = normalize((VIEW_MATRIX * vec4(nxy.x, nz, -nxy.y, 0.0)).xyz);
@@ -58,7 +61,7 @@ void fragment() {
 		float ax = abs(world_pos.x);
 		float dirt = fbm(world_pos.xz * 0.23);
 		float scuff = vnoise(world_pos.xz * vec2(7.0, 1.6)) * 0.6 + vnoise(world_pos.xz * 13.0) * 0.4;
-		vec3 col = mix(dark_color, light_color, mask.r) * mix(0.72, 1.18, dirt);
+		vec3 col = mix(dark_color, light_color, tone) * mix(0.76, 1.14, dirt);
 		col *= mix(0.85, 1.08, hash21(cell)) * tint;
 		col *= mix(1.0, 0.62, smoothstep(8.5, 9.5, ax));
 
@@ -70,7 +73,7 @@ void fragment() {
 		vec2 q = vec2(world_pos.x, fract(-world_pos.z / 40.0) * 40.0 - 20.0);
 		float chev = band(q.y + abs(q.x) * 0.8, 1.2, 1.9, aa) + band(q.y + abs(q.x) * 0.8, 2.6, 3.3, aa);
 		chev *= step(abs(q.x), 2.2);
-		col = mix(col, paint_color * 0.42, clamp(center * 0.6 + edge + chev * 0.75, 0.0, 1.0) * worn);
+		col = mix(col, paint_color * 0.42, clamp(center * 0.6 + edge + chev * 0.4, 0.0, 1.0) * worn);
 		float hazard = band(ax, 7.0, 7.62, aa);
 		float stripes = smoothstep(-0.06, 0.06, sin((world_pos.x * sign(world_pos.x) + world_pos.z) * 5.2));
 		col = mix(col, mix(vec3(0.015), hazard_color * 0.6, stripes), hazard * mix(0.45, 1.0, worn));
@@ -83,7 +86,7 @@ void fragment() {
 		float chase = 0.35 + 1.3 * pow(fract(floor(lz) * 0.125 + TIME * 0.9), 4.0);
 		EMISSION = lamp_tint * (bulb * 3.5 + pool * 0.09) * chase;
 		vec3 lamp_col = mix(lamp_tint, vec3(1.0, 0.35, 0.05), step(0.55, hash21(cell + 91.0)));
-		EMISSION += lamp_col * mask.g * 2.6;
+		EMISSION += lamp_col * mask.g * 2.4 * step(0.6, hash21(floor(world_pos.xz * 0.5) + 200.0));
 
 		ALBEDO = col;
 		METALLIC = mix(0.25, 0.75, mask.b);

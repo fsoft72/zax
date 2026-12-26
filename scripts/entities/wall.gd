@@ -5,10 +5,10 @@ extends Node3D
 const HEIGHT := 8.2
 const HALF_WIDTH := FloorStrip.PARAPET_X + 0.7
 
-const FADED_ALPHA := 0.22
+## Seconds a passed wall takes to vanish.
+const FADE_TIME := 0.3
 
 static var _material: ShaderMaterial
-static var _faded_material: StandardMaterial3D
 
 ## Distance between the warning beacons on the top edge.
 const BEACON_SPACING := 3.0
@@ -75,18 +75,10 @@ func _process(_delta: float) -> void:
 	_faded = true
 	_props.visible = false
 	for mi in _blocks:
-		mi.material_override = _shared_faded_material()
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## Translucent material for walls behind the ship.
-static func _shared_faded_material() -> StandardMaterial3D:
-	if _faded_material != null: return _faded_material
-	_faded_material = StandardMaterial3D.new()
-	_faded_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_faded_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_faded_material.albedo_color = Color(0.16, 0.3, 0.5, FADED_ALPHA)
-	return _faded_material
+		var tw := mi.create_tween()
+		tw.tween_property(mi, "transparency", 1.0, FADE_TIME)
+		tw.tween_callback(mi.hide)
 
 
 ## Adds glowing trim around `gap` (clamped to the corridor) under `parent` at depth `z`,

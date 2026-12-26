@@ -5,10 +5,11 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 instance uniform vec3 color : source_color = vec3(1.0, 0.8, 0.5);
 instance uniform float intensity = 1.0;
 
+// Pulled toward the camera so large flares never slice into the deck.
 void vertex() {
 	float size = length(MODEL_MATRIX[0].xyz);
 	vec4 center = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
-	POSITION = PROJECTION_MATRIX * (center + vec4(VERTEX.xy * size, 1.0, 0.0));
+	POSITION = PROJECTION_MATRIX * (center + vec4(VERTEX.xy * size, 0.6 + size * 1.2, 0.0));
 }
 
 void fragment() {

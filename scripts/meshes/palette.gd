@@ -26,6 +26,8 @@ const BOSS_DARK := Color(0.16, 0.18, 0.15)
 const PLAYER_ENERGY := Color(0.12, 0.72, 1.0)
 const ENEMY_ENERGY := Color(1.0, 0.12, 0.62)
 const FIRE := Color(1.0, 0.42, 0.08)
+## Laser barriers: violet, so hot pink always means a hostile shot.
+const BARRIER_ENERGY := Color(0.48, 0.14, 1.0)
 const GLOW_ENERGY := 3.0
 
 static var _body: StandardMaterial3D
