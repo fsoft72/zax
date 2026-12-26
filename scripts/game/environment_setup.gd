@@ -33,7 +33,7 @@ static func create(parent: Node3D) -> DirectionalLight3D:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.04
 	env.adjustment_saturation = 1.1
-	var we := WorldEnvironment.new()
+	var we := QualityEnvironment.new()
 	we.environment = env
 	parent.add_child(we)
 

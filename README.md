@@ -15,7 +15,7 @@ keep your fuel up by shooting tanks, survive deep space and bring down the WARDE
 | Extra life (cheat) | Q | - |
 | 5 s invulnerability (cheat) | I | - |
 
-Altitude control can be inverted in Options.
+Altitude control can be inverted in Options. On integrated GPUs set GRAPHICS to FAST there.
 
 ## Run
 
@@ -32,7 +32,7 @@ godot --headless --path . --export-release Linux build/zax.x86_64
   Vertex data convention: color = albedo, color alpha = AO, UV = metallic/roughness, UV2 = emission/blink (see `shaders/model.gdshader`).
 - Effect preview: `godot --path . -s tools/preview_effects.gd -- /tmp/effect [small|big|pickup|launch]`.
 - Mesh preview: `godot --path . -s tools/preview_meshes.gd -- /tmp/preview.png [mesh_name]`.
-- Developer args (after `--`): `play`, `autopilot`, `distance=<n>`, `lives=<n>`, `fuel=<n>`, `gun=<0-4>`,
+- Developer args (after `--`): `play`, `fast` (fast graphics), `autopilot`, `distance=<n>`, `lives=<n>`, `fuel=<n>`, `gun=<0-4>`,
   `capture=<prefix> times=<t1,t2>` (automated screenshots). F12 saves a screenshot.
 
 Design: `docs/superpowers/specs/2026-11-12-zax-design.md`. Plan: `docs/superpowers/plans/2026-11-12-zax.md`.

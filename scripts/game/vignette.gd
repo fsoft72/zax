@@ -11,3 +11,10 @@ func _ready() -> void:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.material = Fx.material("vignette")
 	add_child(rect)
+	GameState.options_changed.connect(_apply)
+	_apply()
+
+
+## Hides the overlay with fast graphics.
+func _apply() -> void:
+	visible = not GameState.options["fast_graphics"]

@@ -33,4 +33,6 @@
 - WARDEN missile now flies nose first.
 - After an external critique: fuel gauge moved to the bottom right (it covered the ship), ground ring under the ship colored by height, calmer deck, violet barriers and yellow `P` capsules (hot pink now only means hostile shots), larger enemy bolts, passed walls vanish completely, framed WARDEN gauge, landmark models for Fortress B (refinery) and WARDEN (reactor).
 - Performance: no screen-space AO and 4096 shadow map (occlusion is baked in the models), flank scenery casts no shadows.
+- New GRAPHICS option (FULL / FAST): FAST drops glow and vignette and uses FXAA instead of MSAA, for integrated GPUs.
+- Removed the unused baked meshes (`assets/meshes`) and the old floor/wall shaders; `tools/build_assets.gd` can still rebake the meshes.
 - Tests for the Blender models (`tests/test_models.gd`); effect preview tool `tools/preview_effects.gd`.
