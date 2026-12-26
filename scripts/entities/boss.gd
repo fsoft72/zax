@@ -7,6 +7,8 @@ extends Node3D
 enum State { WAIT, ALIGN, TELEGRAPH, RELOAD, DYING, RETREAT }
 
 const POD_HP := 6
+## Dark armour, so the bright pod stands out as the target.
+const ARMOR_TINT := Vector3(0.42, 0.38, 0.42)
 const ENGAGE_AHEAD := 30.0
 ## Max speed (units/s) at which the boss closes to KEEP_AHEAD (no teleport).
 const APPROACH_SPEED := 12.0
@@ -45,12 +47,14 @@ func _ready() -> void:
 	add_child(_body)
 	var hull := MeshInstance3D.new()
 	hull.mesh = MeshCatalog.get_mesh("boss_body")
+	hull.set_instance_shader_parameter("tint", ARMOR_TINT)
 	_body.add_child(hull)
 	for side in [-1.0, 1.0]:
 		var leg := Node3D.new()
 		leg.position = Vector3(1.3 * side, HIP_HEIGHT, 0.0)
 		var mi := MeshInstance3D.new()
 		mi.mesh = MeshCatalog.get_mesh("boss_leg")
+		mi.set_instance_shader_parameter("tint", ARMOR_TINT)
 		leg.add_child(mi)
 		add_child(leg)
 		_legs.append(leg)
@@ -88,6 +92,7 @@ func _physics_process(delta: float) -> void:
 			return
 	position.z = approach_z(position.z, world.ship.global_position.z - KEEP_AHEAD, delta)
 	_elapsed += delta
+	_pod.set_instance_shader_parameter("glow_boost", 1.6 + 0.9 * sin(_elapsed * 5.0))
 	if _elapsed >= Difficulty.boss_time_limit(GameState.loop_index):
 		_retreat()
 		return
@@ -147,6 +152,7 @@ func _launch() -> void:
 	world.entities.add_child(m)
 	m.global_position = _pod.global_position + Vector3(0.0, 0.0, 1.4)
 	Sfx.play(&"missile_launch", 0.8, 0.0)
+	world.effects.launch_blast(m.global_position)
 
 
 ## Explodes in stages and awards the kill bonus.
@@ -159,7 +165,7 @@ func _die() -> void:
 	for i in 6:
 		var t := get_tree().create_timer(0.18 * i)
 		t.timeout.connect(func():
-			world.effects.explode(global_position + Vector3(randf_range(-2.0, 2.0), randf_range(1.0, 6.0), randf_range(-1.0, 1.0)), 2.5, Palette.ACCENT)
+			world.effects.explode(global_position + Vector3(randf_range(-2.0, 2.0), randf_range(1.0, 6.0), randf_range(-1.0, 1.0)), 2.5, Palette.FIRE)
 			world.camera.add_shake(0.3))
 	get_tree().create_timer(1.2).timeout.connect(func():
 		world.on_boss_defeated(bonus)

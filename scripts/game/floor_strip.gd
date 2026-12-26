@@ -1,6 +1,6 @@
 class_name FloorStrip
 extends Node3D
-## Streams fortress floor chunks (grid deck, parapets, decorations) for the
+## Streams fortress floor chunks (armoured deck, parapets, flank machinery) for the
 ## track-distance ranges where a fortress exists.
 
 const CHUNK_LENGTH := 20.0
@@ -9,24 +9,39 @@ const FLOOR_THICKNESS := 3.0
 const AHEAD := 150.0
 const BEHIND := 40.0
 const PARAPET_X := ShipMotion.HALF_WIDTH + 2.4
+## Length of one modelled segment (parapet, pipes and flank module rows).
+const SEGMENT := 5.0
+const PIPES_X := 10.75
+## Brightness of the scenery outside the corridor.
+const FLANK_SHADE := 0.42
+const PIPES_SHADE := 0.16
+## Phase moods as [plate tint, lamp color, scenery tint, landmark model], picked per phase.
+const THEMES := {
+	"FORTRESS A": [Vector3(1.0, 1.0, 1.0), Color(0.2, 0.8, 1.0), Vector3(1.0, 1.0, 1.0), ""],
+	"FORTRESS B": [Vector3(1.25, 0.9, 0.66), Color(1.0, 0.5, 0.1), Vector3(1.5, 1.0, 0.62), "mod_refinery"],
+	"WARDEN": [Vector3(0.95, 0.56, 0.6), Color(1.0, 0.12, 0.1), Vector3(1.35, 0.62, 0.66), "mod_reactor"],
+}
+const LANDMARK_CHANCE := 0.4
+const FLANK_COLUMNS := [14.7, 19.9]
+## Flank modules. The camera looks from the right, so only low ones may stand there.
+const MODULES_LEFT := ["mod_block", "mod_tower", "mod_vent", "mod_tanks", "mod_pad", "mod_block"]
+const MODULES_RIGHT := ["mod_block", "mod_vent", "mod_tanks", "mod_pad", "mod_vent"]
 
 var _ranges: Array[Vector2] = []
 var _chunks := {}
+## Mood of the chunk being built.
+var _theme: Array = THEMES["FORTRESS A"]
+## Returns the phase name at a track distance; unset on the title screen.
+var phase_name_at := Callable()
 var _floor_material: ShaderMaterial
-var _parapet_material: StandardMaterial3D
-var _trim_material: StandardMaterial3D
 
 
 ## Prepares shared materials.
 func _ready() -> void:
 	_floor_material = ShaderMaterial.new()
-	_floor_material.shader = load("res://scripts/game/floor_grid.gdshader")
-	_parapet_material = StandardMaterial3D.new()
-	_parapet_material.albedo_color = Palette.FORT
-	_parapet_material.roughness = 0.7
-	_trim_material = StandardMaterial3D.new()
-	_trim_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_trim_material.albedo_color = Palette.ENGINE_GLOW * 1.3
+	_floor_material.shader = load("res://shaders/deck.gdshader")
+	Fx.bind_surface(_floor_material, "deck")
+	Fx.bind_surface(_floor_material, "wall")
 
 
 ## Sets the fortress ranges as Vector2(start_distance, end_distance) and rebuilds.
@@ -69,39 +84,62 @@ func _build_chunk(i: int) -> Node3D:
 	deck.mesh = box
 	deck.material_override = _floor_material
 	deck.position.y = -FLOOR_THICKNESS * 0.5
+	_theme = THEMES["FORTRESS A"]
+	if phase_name_at.is_valid(): _theme = THEMES.get(phase_name_at.call((i + 0.5) * CHUNK_LENGTH), _theme)
+	deck.set_instance_shader_parameter("tint", _theme[0])
+	deck.set_instance_shader_parameter("lamp_tint", _theme[1])
 	chunk.add_child(deck)
 	for side in [-1.0, 1.0]:
-		var parapet := MeshInstance3D.new()
-		var pb := BoxMesh.new()
-		pb.size = Vector3(1.4, 1.1, CHUNK_LENGTH)
-		pb.material = _parapet_material
-		parapet.mesh = pb
-		parapet.position = Vector3(PARAPET_X * side, 0.55, 0.0)
-		chunk.add_child(parapet)
-		var trim := MeshInstance3D.new()
-		var tb := BoxMesh.new()
-		tb.size = Vector3(0.18, 0.08, CHUNK_LENGTH)
-		tb.material = _trim_material
-		trim.mesh = tb
-		trim.position = Vector3((PARAPET_X - 0.72) * side, 0.95, 0.0)
-		chunk.add_child(trim)
+		var yaw := 0.0 if side > 0.0 else PI
+		for n in int(CHUNK_LENGTH / SEGMENT):
+			var z := (n + 0.5) * SEGMENT - CHUNK_LENGTH * 0.5
+			_model(chunk, "parapet", Vector3(PARAPET_X * side, 0.0, z), yaw)
+			_model(chunk, "mod_pipes", Vector3(PIPES_X * side, 0.0, z), yaw)
 	_decorate(chunk, i)
 	return chunk
 
 
-## Adds deterministic decorations outside the flight corridor.
+## Adds one Blender model to the chunk.
+func _model(chunk: Node3D, mesh_name: String, pos: Vector3, yaw: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = MeshCatalog.get_mesh(mesh_name)
+	mi.position = pos
+	mi.rotation.y = yaw
+	mi.set_instance_shader_parameter("tint", _theme[2])
+	mi.set_instance_shader_parameter("shade", PIPES_SHADE if mesh_name == "mod_pipes" else (1.0 if mesh_name == "parapet" else FLANK_SHADE))
+	# Occlusion is baked in the models: real shadows here would only cost a second draw.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chunk.add_child(mi)
+	return mi
+
+
+## Fills the flanks with deterministic machinery outside the flight corridor.
 func _decorate(chunk: Node3D, i: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = i * 7919 + 13
-	for n in 3:
-		var tile := MeshInstance3D.new()
-		tile.mesh = MeshCatalog.get_mesh("floor_tile")
-		var side := -1.0 if rng.randf() < 0.5 else 1.0
-		tile.position = Vector3(side * rng.randf_range(11.0, 20.0), 0.0, rng.randf_range(-8.0, 8.0))
-		tile.rotation.y = rng.randi_range(0, 3) * PI * 0.5
-		chunk.add_child(tile)
-	if rng.randf() < 0.35:
-		var tank := MeshInstance3D.new()
-		tank.mesh = MeshCatalog.get_mesh("radar_base")
-		tank.position = Vector3((-1.0 if rng.randf() < 0.5 else 1.0) * rng.randf_range(12.0, 19.0), 0.0, rng.randf_range(-6.0, 6.0))
-		chunk.add_child(tank)
+	for side in [-1.0, 1.0]:
+		var pool: Array = MODULES_LEFT if side < 0.0 else MODULES_RIGHT
+		for column in FLANK_COLUMNS:
+			for n in int(CHUNK_LENGTH / SEGMENT):
+				if rng.randf() < 0.12: continue
+				var z := (n + 0.5) * SEGMENT - CHUNK_LENGTH * 0.5
+				var type: String = pool[rng.randi() % pool.size()]
+				if _theme[3] != "" and rng.randf() < LANDMARK_CHANCE: type = _theme[3]
+				var pos := Vector3(column * side, 0.0, z)
+				_model(chunk, type, pos, rng.randi_range(0, 1) * PI)
+				if type == "mod_vent": _steam(chunk, pos + Vector3(0.0, 1.1, 0.0))
+				if type == "mod_pad" and rng.randf() < 0.6:
+					_model(chunk, "raider" if rng.randf() < 0.5 else "fighter", pos + Vector3(0.0, 0.62, 0.0), rng.randf() * TAU)
+
+
+## Slow steam rising from a vent.
+func _steam(chunk: Node3D, pos: Vector3) -> void:
+	var p := Fx.puffs(7, 2.6, 0.9, Color(1.0, 1.0, 1.0, 0.0))
+	p.one_shot = false
+	p.explosiveness = 0.0
+	p.preprocess = 2.6
+	p.spread = 15.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.2
+	p.position = pos
+	chunk.add_child(p)

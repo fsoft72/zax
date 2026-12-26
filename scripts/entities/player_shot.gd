@@ -27,6 +27,7 @@ func _ready() -> void:
 	mi.mesh = _shared_mesh()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(mi)
+	add_child(Fx.light(Palette.PLAYER_ENERGY, 0.6, 3.2))
 	var area := Hitbox.box(self, Vector3(0.35, 0.5, 1.2), Vector3.ZERO, Layers.PLAYER_SHOT, Layers.SOLID | Layers.ENEMY)
 	area.area_entered.connect(_on_area_entered)
 
@@ -49,17 +50,12 @@ func _on_area_entered(area: Area3D) -> void:
 	if target != null and target.has_method("take_hit") and area.collision_layer & Layers.ENEMY:
 		target.take_hit(DAMAGE)
 	_spent = true
+	Fx.impact(get_parent(), global_position + Vector3(0.0, 0.0, -0.6), Palette.PLAYER_ENERGY)
 	queue_free()
 
 
 ## Shared glowing bolt mesh.
 static func _shared_mesh() -> Mesh:
 	if _mesh != null: return _mesh
-	var st := MeshKit.new_tool()
-	MeshKit.box(st, Transform3D.IDENTITY, Vector3(0.12, 0.12, 1.3), Palette.ENGINE_GLOW)
-	var arr := ArrayMesh.new()
-	st.generate_normals()
-	st.commit(arr)
-	arr.surface_set_material(0, Palette.glow_material())
-	_mesh = arr
+	_mesh = Fx.bolt_mesh(0.085, 0.95, 0.55, Palette.bolt_material(Palette.PLAYER_ENERGY, 2.4))
 	return _mesh

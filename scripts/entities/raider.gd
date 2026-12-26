@@ -21,9 +21,11 @@ func configure(spec: Dictionary) -> void:
 func _ready() -> void:
 	hp = 1
 	points = 150
-	explosion_color = Palette.HAZARD
+	explosion_color = Palette.FIRE
 	var mi := add_mesh("raider")
 	mi.rotation.y = PI
+	for side in [-1.0, 1.0]:
+		mi.add_child(Fx.exhaust(Vector3(0.8 * side, 0.0, 1.15), 0.09, 1.0, Palette.FIRE))
 	position.y = altitude
 	var area := Hitbox.box(self, Vector3(3.0, 0.6, 2.0), Vector3.ZERO, Layers.ENEMY, Layers.SOLID)
 	area.area_entered.connect(func(_a): die(false))

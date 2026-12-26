@@ -22,10 +22,39 @@ const ROCK := Color(0.4, 0.33, 0.3)
 const ROCK_DARK := Color(0.26, 0.21, 0.2)
 const BOSS := Color(0.3, 0.35, 0.28)
 const BOSS_DARK := Color(0.16, 0.18, 0.15)
+## Saturated sRGB energy colors for bolts, plumes and lights.
+const PLAYER_ENERGY := Color(0.12, 0.72, 1.0)
+const ENEMY_ENERGY := Color(1.0, 0.12, 0.62)
+const FIRE := Color(1.0, 0.42, 0.08)
+## Laser barriers: violet, so hot pink always means a hostile shot.
+const BARRIER_ENERGY := Color(0.48, 0.14, 1.0)
 const GLOW_ENERGY := 3.0
 
 static var _body: StandardMaterial3D
 static var _glow: ShaderMaterial
+static var _model: ShaderMaterial
+static var _bolts := {}
+
+
+## Shared material of the Blender models (look stored in vertex data).
+static func model_material() -> ShaderMaterial:
+	if _model != null: return _model
+	_model = ShaderMaterial.new()
+	_model.shader = load("res://shaders/model.gdshader")
+	return _model
+
+
+## Glowing energy material for projectiles, cached per color.
+static func bolt_material(color: Color, energy := 5.0, pulse_speed := 0.0) -> ShaderMaterial:
+	var key := [color, energy, pulse_speed]
+	if _bolts.has(key): return _bolts[key]
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/bolt.gdshader")
+	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("energy", energy)
+	mat.set_shader_parameter("pulse_speed", pulse_speed)
+	_bolts[key] = mat
+	return mat
 
 
 ## Lit material using vertex colors (shared).

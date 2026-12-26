@@ -42,14 +42,13 @@ func _ready() -> void:
 		add_child(p)
 	_beams = Node3D.new()
 	add_child(_beams)
-	var beam_mat := StandardMaterial3D.new()
-	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	beam_mat.albedo_color = Palette.LASER * 1.3
-	var sheet_mat := StandardMaterial3D.new()
-	sheet_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sheet_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sheet_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	sheet_mat.albedo_color = Color(Palette.LASER.r, Palette.LASER.g, Palette.LASER.b, 0.1)
+	var beam_mat := Palette.bolt_material(Palette.BARRIER_ENERGY, 3.2, 18.0)
+	var sheet_mat := ShaderMaterial.new()
+	sheet_mat.shader = load("res://shaders/energy_field.gdshader")
+	for x in [-5.0, 0.0, 5.0]:
+		var glow := Fx.light(Palette.BARRIER_ENERGY, 1.6, 6.5)
+		glow.position = Vector3(x, 1.2, 0.0)
+		_beams.add_child(glow)
 	for b in WallLayout.blocks(HALF_WIDTH, Wall.HEIGHT, gap):
 		_build_block(b, beam_mat, sheet_mat)
 	Wall.build_outline(self, gap, 0.0)
@@ -64,10 +63,15 @@ func _build_block(b: AABB, beam_mat: Material, sheet_mat: Material) -> void:
 	for i in count + 1:
 		var y := b.position.y + b.size.y * float(i) / float(count)
 		var mi := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(b.size.x, 0.07, 0.07)
-		box.material = beam_mat
-		mi.mesh = box
+		var beam := CylinderMesh.new()
+		beam.top_radius = 0.035
+		beam.bottom_radius = 0.035
+		beam.height = b.size.x
+		beam.radial_segments = 8
+		beam.rings = 1
+		beam.material = beam_mat
+		mi.mesh = beam
+		mi.rotation.z = PI * 0.5
 		mi.position = Vector3(center.x, clampf(y, 0.1, Wall.HEIGHT - 0.1), 0.0)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_beams.add_child(mi)

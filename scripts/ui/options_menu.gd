@@ -1,6 +1,6 @@
 class_name OptionsMenu
 extends VBoxContainer
-## Options panel: invert altitude, altitude line, volume, fullscreen.
+## Options panel: invert altitude, altitude line, volume, graphics quality, fullscreen.
 
 signal closed
 
@@ -23,6 +23,7 @@ func _ready() -> void:
 		_toggle("ALTITUDE LINE", "altitude_line", "ON", "OFF"),
 		{"text": func(): return "VOLUME  %d%%" % roundi(float(GameState.options["volume"]) * 100.0),
 			"left": func(): _volume(-VOLUME_STEP), "right": func(): _volume(VOLUME_STEP)},
+		_toggle("GRAPHICS", "fast_graphics", "FAST", "FULL"),
 		_toggle("FULLSCREEN", "fullscreen", "ON", "OFF"),
 		{"text": func(): return "BACK", "accept": func(): closed.emit()},
 	])

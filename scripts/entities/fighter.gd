@@ -29,9 +29,11 @@ func configure(spec: Dictionary) -> void:
 func _ready() -> void:
 	hp = 1
 	points = 100
-	explosion_color = Palette.ENEMY_GLOW
+	explosion_color = Color(1.0, 0.25, 0.16)
 	var mi := add_mesh("fighter")
 	mi.rotation.y = PI
+	for side in [-1.0, 1.0]:
+		mi.add_child(Fx.exhaust(Vector3(0.17 * side, 0.0, 1.0), 0.09, 0.8, Palette.ENEMY_ENERGY))
 	position.y = altitude
 	_base_x = position.x
 	_cross_dir = -signf(_base_x) if _base_x != 0.0 else 1.0

@@ -15,6 +15,9 @@ func _ready() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _shared_mesh()
 	add_child(mi)
+	if velocity.length() > 0.1:
+		mi.basis = Basis.looking_at(velocity, Vector3.UP if absf(velocity.normalized().y) < 0.9 else Vector3.RIGHT)
+	add_child(Fx.light(Palette.ENEMY_ENERGY, 1.0, 3.0))
 	var area := Hitbox.box(self, Vector3(0.45, 0.45, 0.45), Vector3.ZERO, Layers.ENEMY_SHOT, Layers.SOLID)
 	area.area_entered.connect(func(_a): queue_free())
 
@@ -31,13 +34,9 @@ func _physics_process(delta: float) -> void:
 ## Shared glowing bolt mesh.
 static func _shared_mesh() -> Mesh:
 	if _mesh != null: return _mesh
-	var st := MeshKit.new_tool()
-	MeshKit.box(st, Transform3D(Basis.from_euler(Vector3(0.6, 0.6, 0.0)), Vector3.ZERO), Vector3(0.32, 0.32, 0.32), Palette.LASER)
-	var arr := ArrayMesh.new()
-	st.generate_normals()
-	st.commit(arr)
-	arr.surface_set_material(0, Palette.glow_material())
-	_mesh = arr
+	var mat := Palette.bolt_material(Palette.ENEMY_ENERGY, 2.8, 30.0)
+	mat.set_shader_parameter("contour", 1.0)
+	_mesh = Fx.bolt_mesh(0.3, 0.2, 1.0, mat)
 	return _mesh
 
 

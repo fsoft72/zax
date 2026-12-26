@@ -1,45 +1,30 @@
 class_name Starfield
-extends MultiMeshInstance3D
-## Deep space backdrop: stars below and around the track that drift slower than
-## the foreground (fake parallax).
+extends MeshInstance3D
+## Deep space backdrop: a full-screen quad running the nebula shader, scrolled
+## along the on-screen flight direction.
 
-const STAR_COUNT := 1500
-const RANGE := 220.0
-const FRONT := 50.0
-const PARALLAX := 0.45
+## Track distance over which the planet crosses the whole view.
+const PLANET_SPAN := 900.0
+const PLANET_TRAVEL := 3.4
 
-var _base: Array[Vector3] = []
+var _material: ShaderMaterial
+var _flight := Vector2.ZERO
 
 
-## Creates the star instances.
+## Builds the quad and computes the on-screen direction of forward flight.
 func _ready() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2024
-	var quad := BoxMesh.new()
-	quad.size = Vector3(0.12, 0.12, 0.12)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	quad.material = mat
-	multimesh = MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = true
-	multimesh.mesh = quad
-	multimesh.instance_count = STAR_COUNT
+	_material = Fx.material("space")
+	_material.render_priority = Material.RENDER_PRIORITY_MIN
+	mesh = Fx.quad()
+	material_override = _material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for i in STAR_COUNT:
-		_base.append(Vector3(rng.randf_range(-70.0, 90.0), rng.randf_range(-45.0, -8.0), rng.randf_range(0.0, RANGE)))
-		var b := rng.randf_range(0.5, 2.6)
-		var roll := rng.randf()
-		var tint := Color(0.8, 0.9, 1.0)
-		if roll > 0.8: tint = Color(1.0, 0.8, 0.6)
-		elif roll > 0.7: tint = Color(0.9, 0.5, 1.0)
-		multimesh.set_instance_color(i, tint * b)
+	extra_cull_margin = 16384.0
+	var view := Basis.looking_at(-CameraRig.OFFSET, Vector3.UP)
+	_flight = Vector2(view.x.dot(Vector3.FORWARD), view.y.dot(Vector3.FORWARD)) / CameraRig.ORTHO_SIZE
 
 
-## Repositions stars for the given track distance.
+## Scrolls nebula, stars and planet for the given track distance.
 func update(distance: float) -> void:
-	for i in STAR_COUNT:
-		var b := _base[i]
-		var rel_z := FRONT - fposmod(b.z - distance * PARALLAX, RANGE)
-		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(b.x, b.y, -distance + rel_z)))
+	_material.set_shader_parameter("scroll", _flight * distance)
+	var t := fposmod(distance + 60.0, PLANET_SPAN) / PLANET_SPAN - 0.5
+	_material.set_shader_parameter("planet_pos", Vector2(0.3, 0.02) - _flight.normalized() * t * PLANET_TRAVEL)

@@ -15,12 +15,14 @@ var options := {
 	"altitude_line": true,
 	"volume": 0.8,
 	"fullscreen": false,
+	"fast_graphics": false,
 }
 
 
 ## Loads persisted options and high scores.
 func _ready() -> void:
 	load_options()
+	if "fast" in OS.get_cmdline_user_args(): options["fast_graphics"] = true
 	high_scores.load_from(SCORES_PATH)
 	apply_options()
 
@@ -43,12 +45,20 @@ func set_option(key: String, value) -> void:
 	options_changed.emit()
 
 
-## Applies volume and window mode.
+## Applies volume, graphics quality and window mode.
 func apply_options() -> void:
 	if has_node("/root/Sfx"): Sfx.set_master_volume(float(options["volume"]))
 	if DisplayServer.get_name() == "headless": return
+	apply_graphics(get_viewport())
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if options["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode: DisplayServer.window_set_mode(mode)
+
+
+## Sets the antialiasing of `view`: MSAA 4x, or the much cheaper FXAA with fast graphics.
+func apply_graphics(view: Viewport) -> void:
+	var fast: bool = options["fast_graphics"]
+	view.msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_4X
+	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if fast else Viewport.SCREEN_SPACE_AA_DISABLED
 
 
 ## Loads options from disk, keeping defaults for missing keys.
