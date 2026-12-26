@@ -15,7 +15,7 @@ func _ready() -> void:
 	hp = 3
 	points = 1000
 	explosion_size = 1.8
-	explosion_color = Palette.ENEMY_GLOW
+	explosion_color = Palette.FIRE
 	add_mesh("radar_base")
 	_dish = add_mesh("radar_dish", Vector3(0.0, 1.85, 0.0))
 	Hitbox.box(self, Vector3(2.0, 2.6, 2.0), Vector3(0.0, 1.3, 0.0), Layers.ENEMY, 0)

@@ -28,7 +28,9 @@ godot --headless --path . --export-release Linux build/zax.x86_64
 ## Development
 
 - Tests: `tests/run.sh` (headless, exit code 0 on success).
-- Rebake meshes after editing `scripts/meshes/*`: `godot --headless --path . -s tools/build_assets.gd`.
+- Models: edit `art/zax_models.blend` and export each object to `assets/models/<name>.glb` (glTF binary, no materials).
+  Vertex data convention: color = albedo, color alpha = AO, UV = metallic/roughness, UV2 = emission/blink (see `shaders/model.gdshader`).
+- Effect preview: `godot --path . -s tools/preview_effects.gd -- /tmp/effect [small|big|pickup|launch]`.
 - Mesh preview: `godot --path . -s tools/preview_meshes.gd -- /tmp/preview.png [mesh_name]`.
 - Developer args (after `--`): `play`, `autopilot`, `distance=<n>`, `lives=<n>`, `fuel=<n>`, `gun=<0-4>`,
   `capture=<prefix> times=<t1,t2>` (automated screenshots). F12 saves a screenshot.

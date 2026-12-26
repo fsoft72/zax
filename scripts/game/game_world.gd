@@ -84,6 +84,7 @@ func _ready() -> void:
 	debug = DebugCapture.new()
 	debug.screenshots_enabled = get_parent() == get_tree().root
 	add_child(debug)
+	add_child(Vignette.new())
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(self)
@@ -124,6 +125,7 @@ func _physics_process(delta: float) -> void:
 	runner.update(distance)
 	ship.floor_present = floor_strip.has_floor_at(distance)
 	ship.surface_height = _surface_below()
+	effects.floor_present = ship.floor_present
 	_cleanup_behind()
 	match state:
 		State.PLAYING: _update_playing(delta)
@@ -171,6 +173,7 @@ func _start_loop(start_distance: float) -> void:
 	_clear_entities()
 	_phases = LevelData.phases(GameState.loop_index, GameState.progress.radar_count())
 	runner.setup(_phases)
+	floor_strip.phase_name_at = func(d: float) -> String: return runner.phase_meta[runner.phase_at(d)]["name"]
 	floor_strip.set_ranges(runner.floor_ranges())
 	distance = start_distance
 	if start_distance > 0.0: runner.rewind(start_distance)
@@ -239,7 +242,7 @@ func on_boss_escaped() -> void:
 
 ## Applies a collected capsule.
 func _on_capsule_picked(capsule: Capsule) -> void:
-	effects.spark(capsule.global_position)
+	effects.pickup(capsule.global_position, CapsuleKind.color(capsule.kind))
 	Sfx.play(&"ui_select", 1.3)
 	match capsule.kind:
 		"life":
@@ -280,7 +283,7 @@ func _on_ship_crashed() -> void:
 	if state != State.PLAYING or not crash_gate.try_crash(): return
 	state = State.DYING
 	_state_timer = DEATH_PAUSE
-	effects.explode(ship.global_position, 3.0, Palette.ENGINE_GLOW)
+	effects.explode(ship.global_position, 3.0, Palette.FIRE)
 	camera.add_shake(0.8)
 	ship.explode()
 	Sfx.play(&"death")

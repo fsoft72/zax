@@ -13,6 +13,9 @@ func _ready() -> void:
 	explosion_size = 0.8
 	var mi := add_mesh("missile")
 	mi.rotation.x = PI * 0.5
+	mi.add_child(Fx.exhaust(Vector3(0.0, 0.0, 0.68), 0.1, 1.2, Palette.FIRE))
+	add_child(Fx.smoke_trail(0.35, 0.8))
+	add_child(Fx.light(Palette.FIRE, 1.4, 4.0))
 	Hitbox.box(self, Vector3(0.5, 1.5, 0.5), Vector3.ZERO, Layers.ENEMY, 0)
 
 

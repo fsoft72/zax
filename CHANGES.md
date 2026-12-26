@@ -21,3 +21,14 @@
 - Cheat: Q grants an extra life while flying.
 - Cheat: I grants 5 seconds of invulnerability (ship blinks) while flying.
 - Capsules (life/fuel/invulnerability/power) placed in every phase; weapon ladder TWIN, RAPID, TRIPLE, QUAD, FAN (reset on death, shown in HUD); new Raider attack planes flying straight at the ship in waves in every phase, firing only straight ahead.
+
+## 2026-12-26
+
+- Graphics overhaul: 34 new models made in Blender (`art/zax_models.blend`, exported to `assets/models/*.glb`) replace the procedural meshes in game. Vertex data carries color, baked AO, metallic/roughness and emission, read by one shared shader.
+- Deck and walls use tiles baked from high-poly Blender geometry (`assets/textures`), with a different deck mood per phase (Fortress A, Fortress B, WARDEN).
+- New shaders in `shaders/`: nebula/planet backdrop, energy bolts, engine plumes, fireballs, shockwaves, laser field, vignette.
+- Effects rewritten: layered explosions (flash, sparks, debris, shockwave, fire to smoke, scorch mark), muzzle flashes, missile smoke trails, launch blasts, capsule pickup.
+- Lighting: ACES tonemapping, ambient occlusion, glow; the sun stays vertical so shadows still show altitude.
+- HUD restyled (panels, segmented fuel gauge, ship icons for lives); title screen with 3D logo.
+- WARDEN missile now flies nose first.
+- Tests for the Blender models (`tests/test_models.gd`); effect preview tool `tools/preview_effects.gd`.

@@ -32,6 +32,7 @@ var _line_mesh: ImmediateMesh
 var _fire_cooldown := 0.0
 var _blink := 0.0
 var _hitbox: Area3D
+var _plumes: Array[MeshInstance3D] = []
 
 
 ## Builds the ship node tree.
@@ -49,12 +50,16 @@ func _ready() -> void:
 	_mesh.material_overlay = _tint
 	_visual.add_child(_mesh)
 	var engine_light := OmniLight3D.new()
-	engine_light.light_color = Palette.ENGINE_GLOW
-	engine_light.light_energy = 1.5
-	engine_light.omni_range = 3.0
-	engine_light.position = Vector3(0.0, 0.0, 2.0)
+	engine_light.light_color = Palette.PLAYER_ENERGY
+	engine_light.light_energy = 0.9
+	engine_light.omni_range = 3.6
+	engine_light.position = Vector3(0.0, 0.0, 2.2)
 	engine_light.shadow_enabled = false
 	_visual.add_child(engine_light)
+	for spec in [[-0.52, 0.0, 1.26, 0.165, 1.7], [0.52, 0.0, 1.26, 0.165, 1.7], [0.0, 0.05, 1.5, 0.08, 0.8]]:
+		var plume := Fx.exhaust(Vector3(spec[0], spec[1], spec[2]), spec[3], spec[4], Palette.PLAYER_ENERGY)
+		_visual.add_child(plume)
+		_plumes.append(plume)
 	_hitbox = Hitbox.box(self, HITBOX_SIZE, Vector3.ZERO, Layers.SHIP, Layers.SOLID | Layers.ENEMY | Layers.ENEMY_SHOT | Layers.PICKUP)
 	_hitbox.area_entered.connect(_on_area_entered)
 	_build_decal()
@@ -69,6 +74,8 @@ func _physics_process(delta: float) -> void:
 	position.y = motion.position.y
 	_visual.rotation.z = -motion.velocity.x * 0.045
 	_visual.rotation.x = motion.velocity.y * 0.035
+	for plume in _plumes:
+		plume.set_instance_shader_parameter("power", clampf(1.0 + motion.velocity.y * 0.06 + absf(motion.velocity.x) * 0.02, 0.6, 1.5))
 	_fire_cooldown -= delta
 	if can_control and Input.is_action_pressed("fire") and _fire_cooldown <= 0.0:
 		_fire()
@@ -92,6 +99,7 @@ func _fire() -> void:
 		shot.setup(scroll_speed, bolt["yaw"])
 		shots_parent.add_child(shot)
 		shot.global_position = global_position + Vector3(bolt["x"], 0.0, -1.2)
+		Fx.flash(self, Vector3(bolt["x"], 0.0, -0.75), Palette.PLAYER_ENERGY, 0.75, 0.07)
 	Sfx.play(&"laser", randf_range(0.95, 1.05), -8.0)
 	fired.emit()
 

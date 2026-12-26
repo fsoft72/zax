@@ -147,6 +147,7 @@ func _launch() -> void:
 	world.entities.add_child(m)
 	m.global_position = _pod.global_position + Vector3(0.0, 0.0, 1.4)
 	Sfx.play(&"missile_launch", 0.8, 0.0)
+	world.effects.launch_blast(m.global_position)
 
 
 ## Explodes in stages and awards the kill bonus.
@@ -159,7 +160,7 @@ func _die() -> void:
 	for i in 6:
 		var t := get_tree().create_timer(0.18 * i)
 		t.timeout.connect(func():
-			world.effects.explode(global_position + Vector3(randf_range(-2.0, 2.0), randf_range(1.0, 6.0), randf_range(-1.0, 1.0)), 2.5, Palette.ACCENT)
+			world.effects.explode(global_position + Vector3(randf_range(-2.0, 2.0), randf_range(1.0, 6.0), randf_range(-1.0, 1.0)), 2.5, Palette.FIRE)
 			world.camera.add_shake(0.3))
 	get_tree().create_timer(1.2).timeout.connect(func():
 		world.on_boss_defeated(bonus)

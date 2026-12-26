@@ -45,4 +45,5 @@ func _process(delta: float) -> void:
 	var muzzle := global_position + Vector3(0.0, BARREL_HEIGHT, 1.5)
 	var aim := Vector3(target.x, minf(target.y, MAX_AIM_ALT), target.z) - muzzle
 	aim.z = absf(aim.z)
+	Fx.flash(world.effects, muzzle, Palette.ENEMY_ENERGY, 1.1, 0.12)
 	EnemyShot.spawn(world.entities, muzzle, aim.normalized() * SHOT_SPEED)

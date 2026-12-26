@@ -27,14 +27,14 @@ func _ready() -> void:
 	add_child(_shell)
 	var band := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.41
-	cyl.bottom_radius = 0.41
-	cyl.height = 0.4
-	cyl.radial_segments = 12
+	cyl.top_radius = 0.33
+	cyl.bottom_radius = 0.33
+	cyl.height = 0.46
+	cyl.radial_segments = 24
 	cyl.rings = 1
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = CapsuleKind.color(kind) * 1.8
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/glass_core.gdshader")
+	mat.set_shader_parameter("color", CapsuleKind.color(kind))
 	cyl.material = mat
 	band.mesh = cyl
 	band.rotation.z = PI * 0.5
@@ -46,14 +46,14 @@ func _ready() -> void:
 	label.font_size = 64
 	label.pixel_size = 0.012
 	label.outline_size = 14
-	label.modulate = CapsuleKind.color(kind) * 1.6
+	label.modulate = CapsuleKind.color(kind) * 1.2
 	label.position.y = 0.95
 	label.no_depth_test = false
 	add_child(label)
 	var light := OmniLight3D.new()
 	light.light_color = CapsuleKind.color(kind)
-	light.light_energy = 1.2
-	light.omni_range = 2.5
+	light.light_energy = 2.0
+	light.omni_range = 4.0
 	add_child(light)
 	Hitbox.box(self, Vector3(1.8, 1.2, 1.4), Vector3.ZERO, Layers.PICKUP, 0)
 

@@ -30,7 +30,7 @@ func _draw() -> void:
 	var h := size.y - MARGIN_TOP - MARGIN_BOTTOM
 	var x := (size.x - GAUGE_WIDTH) * 0.5
 	var font := UiStyle.font()
-	draw_rect(Rect2(x - 4, top - 4, GAUGE_WIDTH + 8, h + 8), Color(0.0, 0.03, 0.08, 0.55))
+	HudFrame.draw_panel(self, Rect2(-6.0, -8.0, size.x + 12.0, size.y + 16.0), UiStyle.WARN if alarm > 0.2 else UiStyle.ACCENT)
 	var low_y := alt_to_y(AltitudeMath.ALT_MIN + AltitudeMath.LOW_MARGIN, top, h)
 	draw_rect(Rect2(x, low_y, GAUGE_WIDTH, top + h - low_y), Color(UiStyle.WARN, 0.45))
 	if gap.size != Vector2.ZERO:

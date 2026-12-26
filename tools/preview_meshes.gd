@@ -1,5 +1,5 @@
 extends SceneTree
-## Renders every baked mesh in a grid and saves a screenshot to the given path.
+## Renders every Blender model in a grid and saves a screenshot to the given path.
 ## Usage: godot --path . -s tools/preview_meshes.gd -- <out.png> [mesh_name]
 
 var _frames := 0
@@ -26,7 +26,7 @@ func _initialize() -> void:
 	sun.rotation_degrees = Vector3(-50, 35, 0)
 	sun.shadow_enabled = true
 	root3d.add_child(sun)
-	var names := MeshCatalog.builders().keys()
+	var names := MeshCatalog.MODELS.duplicate()
 	if only != "": names = [only]
 	var cols := 6
 	for i in names.size():

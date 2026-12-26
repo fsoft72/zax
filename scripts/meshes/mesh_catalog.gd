@@ -1,8 +1,20 @@
 class_name MeshCatalog
 extends RefCounted
-## Maps baked asset names to their builder callables.
+## Loads the Blender models used in game, and maps the legacy procedural assets
+## to their builder callables.
 
 const OUTPUT_DIR := "res://assets/meshes/"
+## Blender models used by the game (source: art/zax_models.blend).
+const MODEL_DIR := "res://assets/models/"
+const MODELS: Array[String] = [
+	"ship", "fighter", "raider", "missile", "capsule", "asteroid_0", "asteroid_1", "asteroid_2",
+	"debris_0", "debris_1", "debris_2", "fuel_tank", "turret_base", "turret_head", "silo",
+	"radar_base", "radar_dish", "pylon", "tracer_launcher", "wall_trim", "gap_corner", "beacon",
+	"buttress", "parapet", "mod_block", "mod_vent", "mod_tanks", "mod_tower", "mod_pipes", "mod_pad",
+	"boss_body", "boss_leg", "boss_pod", "logo",
+]
+
+static var _cache := {}
 
 
 ## Returns {name: Callable} for every asset.
@@ -40,8 +52,18 @@ static func low_poly_builders() -> Array:
 	return list
 
 
-## Loads a baked mesh by name; fails fast when the asset was not baked.
+## Loads a Blender model (assets/models/<name>.glb) as a mesh with the shared model
+## material; fails fast when the model does not exist.
 static func get_mesh(mesh_name: String) -> Mesh:
-	var path := OUTPUT_DIR + mesh_name + ".res"
-	assert(ResourceLoader.exists(path), "Mesh not baked: %s (run tools/build_assets.gd)" % path)
-	return load(path)
+	if _cache.has(mesh_name): return _cache[mesh_name]
+	var path := MODEL_DIR + mesh_name + ".glb"
+	assert(ResourceLoader.exists(path), "Model not found: %s" % path)
+	var root: Node = (load(path) as PackedScene).instantiate()
+	var found := root.find_children("*", "MeshInstance3D", true, false)
+	assert(found.size() == 1, "%s must contain exactly one mesh" % path)
+	var mesh: Mesh = (found[0] as MeshInstance3D).mesh
+	root.free()
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i, Palette.model_material())
+	_cache[mesh_name] = mesh
+	return mesh

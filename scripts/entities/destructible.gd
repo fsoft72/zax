@@ -12,7 +12,7 @@ var world: GameWorld
 var hp := 1
 var points := 100
 var explosion_size := 1.0
-var explosion_color := Palette.ACCENT
+var explosion_color := Palette.FIRE
 var _meshes: Array[MeshInstance3D] = []
 var _flash := 0.0
 var _dead := false

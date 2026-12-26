@@ -41,3 +41,4 @@ func _process(delta: float) -> void:
 	world.entities.add_child(m)
 	m.global_position = global_position + Vector3(0.0, 0.8, 0.0)
 	Sfx.play(&"missile_launch", 1.2, -6.0)
+	world.effects.launch_blast(global_position + Vector3(0.0, 0.8, 0.0))
