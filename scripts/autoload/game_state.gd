@@ -67,6 +67,8 @@ func load_options() -> void:
 	if cfg.load(OPTIONS_PATH) != OK: return
 	for key in options.keys():
 		options[key] = cfg.get_value("options", key, options[key])
+	# Browsers only allow fullscreen on user input, never at startup.
+	if OS.has_feature("web"): options["fullscreen"] = false
 
 
 ## Saves options to disk.

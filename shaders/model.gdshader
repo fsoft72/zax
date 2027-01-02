@@ -4,15 +4,16 @@
 shader_type spatial;
 
 #include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/per_instance.gdshaderinc"
 
 uniform float emission_scale = 1.0;
 uniform vec3 rim_color : source_color = vec3(0.45, 0.62, 1.0);
 uniform float rim_strength = 0.22;
 
 // Darkens background scenery so the corridor keeps the focus.
-instance uniform float shade = 1.0;
-instance uniform float glow_boost = 1.0;
-instance uniform vec3 tint = vec3(1.0);
+PER_INSTANCE float shade = 1.0;
+PER_INSTANCE float glow_boost = 1.0;
+PER_INSTANCE vec3 tint = vec3(1.0);
 
 varying vec3 model_pos;
 varying float blink_offset;

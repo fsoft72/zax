@@ -7,16 +7,13 @@ const ACCENT := Color(0.35, 0.9, 1.0)
 const WARN := Color(1.0, 0.35, 0.2)
 const FUEL := Color(1.0, 0.62, 0.12)
 
-static var _font: SystemFont
+## Bundled, so every platform (Web included) shows the same glyph sizes.
+const FONT: FontFile = preload("res://assets/fonts/DejaVuSansMono-Bold.ttf")
 
 
-## Bold monospace system font (falls back to the engine default).
+## Bold monospace font of the HUD and menus.
 static func font() -> Font:
-	if _font != null: return _font
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["DejaVu Sans Mono", "Liberation Mono", "Monospace"])
-	_font.font_weight = 700
-	return _font
+	return FONT
 
 
 ## Label settings with outline at the given size and color.

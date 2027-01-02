@@ -47,14 +47,14 @@ func _ready() -> void:
 	add_child(_body)
 	var hull := MeshInstance3D.new()
 	hull.mesh = MeshCatalog.get_mesh("boss_body")
-	hull.set_instance_shader_parameter("tint", ARMOR_TINT)
+	Fx.set_param(hull, "tint", ARMOR_TINT)
 	_body.add_child(hull)
 	for side in [-1.0, 1.0]:
 		var leg := Node3D.new()
 		leg.position = Vector3(1.3 * side, HIP_HEIGHT, 0.0)
 		var mi := MeshInstance3D.new()
 		mi.mesh = MeshCatalog.get_mesh("boss_leg")
-		mi.set_instance_shader_parameter("tint", ARMOR_TINT)
+		Fx.set_param(mi, "tint", ARMOR_TINT)
 		leg.add_child(mi)
 		add_child(leg)
 		_legs.append(leg)
@@ -92,7 +92,7 @@ func _physics_process(delta: float) -> void:
 			return
 	position.z = approach_z(position.z, world.ship.global_position.z - KEEP_AHEAD, delta)
 	_elapsed += delta
-	_pod.set_instance_shader_parameter("glow_boost", 1.6 + 0.9 * sin(_elapsed * 5.0))
+	Fx.set_param(_pod, "glow_boost", 1.6 + 0.9 * sin(_elapsed * 5.0))
 	if _elapsed >= Difficulty.boss_time_limit(GameState.loop_index):
 		_retreat()
 		return

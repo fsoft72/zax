@@ -75,5 +75,9 @@ void fragment() {
 	ring *= mix(1.0, step(t.y, 0.0), body);
 	col = mix(col, vec3(0.52, 0.42, 0.36) * 0.55, ring * 0.6);
 	col += star * (1.0 - body) * (1.0 - ring * 0.6);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// The Compatibility tonemapper crushes dim colors: lift them to keep the nebula visible.
+	col *= mix(2.6, 1.0, smoothstep(0.0, 0.6, max(col.r, max(col.g, col.b))));
+#endif
 	ALBEDO = col;
 }

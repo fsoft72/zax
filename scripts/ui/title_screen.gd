@@ -46,7 +46,7 @@ func _ready() -> void:
 	_logo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_logo.position = LOGO_POSITION
 	_logo.scale = Vector3.ONE * LOGO_SCALE
-	_logo.set_instance_shader_parameter("glow_boost", 1.0)
+	Fx.set_param(_logo, "glow_boost", 1.0)
 	_camera.add_child(_logo)
 	_build_shade()
 	add_child(Vignette.new())
@@ -117,11 +117,13 @@ func _build_ui() -> void:
 	_main_box.add_child(spacer)
 	_menu = MenuList.new()
 	_main_box.add_child(_menu)
-	_menu.set_items([
+	var items := [
 		{"text": func(): return "START", "accept": func(): start_requested.emit()},
 		{"text": func(): return "OPTIONS", "accept": func(): _show_options(true)},
-		{"text": func(): return "QUIT", "accept": func(): get_tree().quit()},
-	])
+	]
+	# A browser tab cannot be closed by the game.
+	if not OS.has_feature("web"): items.append({"text": func(): return "QUIT", "accept": func(): get_tree().quit()})
+	_menu.set_items(items)
 	_options = OptionsMenu.new()
 	_options.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	_options.offset_left = 90

@@ -2,6 +2,9 @@ class_name Fx
 extends RefCounted
 ## Building blocks for visual effects: plumes, smoke trails, flares, bolts and lights.
 
+## Meta flag marking an instance that already owns its material.
+const OWN_MATERIAL := &"own_material"
+
 static var _quad: QuadMesh
 static var _cone: ArrayMesh
 static var _flash_material: ShaderMaterial
@@ -14,6 +17,24 @@ static func material(shader_name: String) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/%s.gdshader" % shader_name)
 	return mat
+
+
+## True when the renderer cannot hold instance uniforms for a whole level (Compatibility).
+static func needs_material_params() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+## Sets a PER_INSTANCE shader parameter on `mi`. With `copy_material` the instance gets
+## its own copy of the override (or first surface) material on the first call.
+static func set_param(mi: MeshInstance3D, param: StringName, value: Variant, copy_material := needs_material_params()) -> void:
+	if not copy_material:
+		mi.set_instance_shader_parameter(param, value)
+		return
+	if not mi.has_meta(OWN_MATERIAL):
+		var source := mi.material_override if mi.material_override != null else mi.mesh.surface_get_material(0)
+		mi.material_override = source.duplicate()
+		mi.set_meta(OWN_MATERIAL, true)
+	(mi.material_override as ShaderMaterial).set_shader_parameter(param, value)
 
 
 ## Binds the baked texture set ("deck" or "wall") to a surface material.
@@ -50,7 +71,7 @@ static func exhaust(at: Vector3, radius: float, length: float, color: Color) -> 
 	mi.position = at
 	mi.scale = Vector3(radius, radius, length)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.set_instance_shader_parameter("color", color)
+	set_param(mi, "color", color)
 	return mi
 
 
@@ -114,10 +135,10 @@ static func flash(parent: Node, pos: Vector3, color: Color, size: float, time: f
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = pos
 	mi.scale = Vector3.ONE * size
-	mi.set_instance_shader_parameter("color", color)
+	set_param(mi, "color", color)
 	parent.add_child(mi)
 	var tw := mi.create_tween()
-	tw.tween_method(func(v: float): mi.set_instance_shader_parameter("intensity", v), 1.0, 0.0, time)
+	tw.tween_method(func(v: float): set_param(mi, "intensity", v), 1.0, 0.0, time)
 	tw.tween_callback(mi.queue_free)
 
 

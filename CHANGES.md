@@ -36,3 +36,11 @@
 - New GRAPHICS option (FULL / FAST): FAST drops glow and vignette and uses FXAA instead of MSAA, for integrated GPUs.
 - Removed the unused baked meshes (`assets/meshes`) and the old floor/wall shaders; `tools/build_assets.gd` can still rebake the meshes.
 - Tests for the Blender models (`tests/test_models.gd`); effect preview tool `tools/preview_effects.gd`.
+
+## 2027-01-02
+
+- Release builds for Linux, Windows and Web: new export presets, version 1.0.0, `tools/build_release.sh` (tests, export, zip).
+- Fixed the Compatibility renderer (used by Web): instance uniforms overflowed their buffer, leaving black models and wrong deck tints. Shaders now use `PER_INSTANCE` and `Fx.set_param`, which gives each instance its own material there.
+- Deep Space nebula lifted on the Compatibility renderer.
+- Web build: no QUIT menu entry, saved fullscreen is ignored at startup.
+- HUD font (DejaVu Sans Mono Bold) bundled in `assets/fonts`: without system fonts the Web high score table overflowed its panel.

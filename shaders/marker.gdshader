@@ -2,7 +2,9 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
-instance uniform vec3 color : source_color = vec3(0.25, 0.85, 1.0);
+#include "res://shaders/per_instance.gdshaderinc"
+
+PER_INSTANCE vec3 color : source_color = vec3(0.25, 0.85, 1.0);
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
