@@ -2,8 +2,10 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
-instance uniform vec3 color : source_color = vec3(1.0, 0.8, 0.5);
-instance uniform float intensity = 1.0;
+#include "res://shaders/per_instance.gdshaderinc"
+
+PER_INSTANCE vec3 color : source_color = vec3(1.0, 0.8, 0.5);
+PER_INSTANCE float intensity = 1.0;
 
 // Pulled toward the camera so large flares never slice into the deck.
 void vertex() {

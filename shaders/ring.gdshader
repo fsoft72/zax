@@ -3,9 +3,10 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
 #include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/per_instance.gdshaderinc"
 
-instance uniform vec3 color : source_color = vec3(1.0, 0.5, 0.15);
-instance uniform float age = 0.0;
+PER_INSTANCE vec3 color : source_color = vec3(1.0, 0.5, 0.15);
+PER_INSTANCE float age = 0.0;
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;

@@ -39,7 +39,7 @@ func _ready() -> void:
 		mi.material_override = _shared_material()
 		mi.position = b.get_center()
 		add_child(mi)
-		mi.set_instance_shader_parameter("gap", Vector4(gap.position.x, gap.position.y, gap.end.x, gap.end.y))
+		Fx.set_param(mi, "gap", Vector4(gap.position.x, gap.position.y, gap.end.x, gap.end.y))
 		_blocks.append(mi)
 		Hitbox.box(self, b.size, b.get_center(), Layers.SOLID, 0)
 	_props = Node3D.new()

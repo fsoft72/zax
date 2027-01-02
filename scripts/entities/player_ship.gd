@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	_visual.rotation.z = -motion.velocity.x * 0.045
 	_visual.rotation.x = motion.velocity.y * 0.035
 	for plume in _plumes:
-		plume.set_instance_shader_parameter("power", clampf(1.0 + motion.velocity.y * 0.06 + absf(motion.velocity.x) * 0.02, 0.6, 1.5))
+		Fx.set_param(plume, "power", clampf(1.0 + motion.velocity.y * 0.06 + absf(motion.velocity.x) * 0.02, 0.6, 1.5))
 	_fire_cooldown -= delta
 	if can_control and Input.is_action_pressed("fire") and _fire_cooldown <= 0.0:
 		_fire()
@@ -178,7 +178,7 @@ func _update_marker(gap: float) -> void:
 	if not _marker.visible: return
 	_marker.global_position = Vector3(global_position.x, surface_height + 0.06, global_position.z)
 	var height := clampf(gap / (AltitudeMath.ALT_MAX - AltitudeMath.ALT_MIN), 0.0, 1.0)
-	_marker.set_instance_shader_parameter("color", _marker_color(height))
+	Fx.set_param(_marker, "color", _marker_color(height))
 	_marker.scale = Vector3.ONE * lerpf(1.75, 1.2, height)
 
 

@@ -2,6 +2,7 @@
 shader_type spatial;
 
 #include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/per_instance.gdshaderinc"
 
 uniform sampler2D wall_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_ao : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -11,7 +12,7 @@ uniform vec3 light_color : source_color = vec3(0.40, 0.45, 0.545);
 uniform vec3 hazard_color : source_color = vec3(0.93, 0.62, 0.06);
 uniform float wall_top = 8.2;
 // Gap rectangle (x_min, y_min, x_max, y_max).
-instance uniform vec4 gap = vec4(-3.0, 2.0, 3.0, 4.5);
+PER_INSTANCE vec4 gap = vec4(-3.0, 2.0, 3.0, 4.5);
 
 const float TILE = 8.0;
 

@@ -117,10 +117,10 @@ func _ring(pos: Vector3, radius: float, color: Color) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.rotation.x = -PI * 0.5
 	mi.scale = Vector3.ONE * radius
-	mi.set_instance_shader_parameter("color", color)
+	Fx.set_param(mi, "color", color)
 	_add(mi, pos)
 	var tw := mi.create_tween()
-	tw.tween_method(func(v: float): mi.set_instance_shader_parameter("age", v), 0.0, 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(v: float): Fx.set_param(mi, "age", v), 0.0, 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(mi.queue_free)
 
 

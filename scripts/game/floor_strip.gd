@@ -86,8 +86,8 @@ func _build_chunk(i: int) -> Node3D:
 	deck.position.y = -FLOOR_THICKNESS * 0.5
 	_theme = THEMES["FORTRESS A"]
 	if phase_name_at.is_valid(): _theme = THEMES.get(phase_name_at.call((i + 0.5) * CHUNK_LENGTH), _theme)
-	deck.set_instance_shader_parameter("tint", _theme[0])
-	deck.set_instance_shader_parameter("lamp_tint", _theme[1])
+	Fx.set_param(deck, "tint", _theme[0])
+	Fx.set_param(deck, "lamp_tint", _theme[1])
 	chunk.add_child(deck)
 	for side in [-1.0, 1.0]:
 		var yaw := 0.0 if side > 0.0 else PI
@@ -105,8 +105,8 @@ func _model(chunk: Node3D, mesh_name: String, pos: Vector3, yaw: float) -> MeshI
 	mi.mesh = MeshCatalog.get_mesh(mesh_name)
 	mi.position = pos
 	mi.rotation.y = yaw
-	mi.set_instance_shader_parameter("tint", _theme[2])
-	mi.set_instance_shader_parameter("shade", PIPES_SHADE if mesh_name == "mod_pipes" else (1.0 if mesh_name == "parapet" else FLANK_SHADE))
+	Fx.set_param(mi, "tint", _theme[2])
+	Fx.set_param(mi, "shade", PIPES_SHADE if mesh_name == "mod_pipes" else (1.0 if mesh_name == "parapet" else FLANK_SHADE))
 	# Occlusion is baked in the models: real shadows here would only cost a second draw.
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	chunk.add_child(mi)

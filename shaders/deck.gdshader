@@ -3,6 +3,7 @@
 shader_type spatial;
 
 #include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/per_instance.gdshaderinc"
 
 uniform sampler2D deck_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D deck_ao : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,8 +17,8 @@ uniform vec3 paint_color : source_color = vec3(0.80, 0.83, 0.88);
 uniform vec3 hazard_color : source_color = vec3(0.93, 0.62, 0.06);
 
 // Phase mood: plate tint and lamp color.
-instance uniform vec3 tint = vec3(1.0);
-instance uniform vec3 lamp_tint : source_color = vec3(0.2, 0.8, 1.0);
+PER_INSTANCE vec3 tint = vec3(1.0);
+PER_INSTANCE vec3 lamp_tint : source_color = vec3(0.2, 0.8, 1.0);
 
 const float TILE = 8.0;
 const float LANE = 6.7;

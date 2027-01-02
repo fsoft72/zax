@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="ZAX"
+config/version="1.0.0"
 config/description="Isometric diagonal-scrolling 3D shoot 'em up."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")

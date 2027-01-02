@@ -21,9 +21,24 @@ Altitude control can be inverted in Options. On integrated GPUs set GRAPHICS to 
 
 ```bash
 godot --path .                      # play from source
-godot --headless --path . --export-release Linux build/zax.x86_64
-./build/zax.x86_64                  # play the Linux build
+tools/build_release.sh              # tests + Linux, Windows and Web release builds
+./build/linux/zax.x86_64            # play the Linux build
 ```
+
+## Release
+
+`tools/build_release.sh` needs the Godot 4.6 export templates and writes, under `build/`:
+
+| Target | Folder | Archive |
+| --- | --- | --- |
+| Linux x86_64 | `build/linux/` | `zax-<version>-linux.zip` |
+| Windows x86_64 | `build/windows/` | `zax-<version>-windows.zip` |
+| Web | `build/web/` | `zax-<version>-web.zip` |
+
+The version comes from `config/version` in `project.godot`. For the web build upload the
+content of the zip to any static host (itch.io works as is); no special headers are needed.
+Test it locally with `python3 -m http.server -d build/web`. The Web build runs on the
+Compatibility renderer, so it looks slightly different from the desktop ones.
 
 ## Development
 

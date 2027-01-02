@@ -3,9 +3,10 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
 #include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/per_instance.gdshaderinc"
 
-instance uniform vec3 color : source_color = vec3(0.2, 0.75, 1.0);
-instance uniform float power = 1.0;
+PER_INSTANCE vec3 color : source_color = vec3(0.2, 0.75, 1.0);
+PER_INSTANCE float power = 1.0;
 
 varying float along;
 
